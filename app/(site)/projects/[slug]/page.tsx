@@ -72,7 +72,7 @@ export default async function ProjectDetailPage({
 
   return (
     <article>
-      <div className="gfs-container pb-16 pt-6 md:pb-24">
+      <div className="site-container pb-16 pt-6 md:pb-24">
         <Link href="/projects" className="site-link inline-block py-3">
           All projects
         </Link>

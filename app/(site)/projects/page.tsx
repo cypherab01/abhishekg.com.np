@@ -10,8 +10,8 @@ export default async function ProjectsPage() {
   const projects = await getActiveProjects();
 
   return (
-    <section className="gfs-section">
-      <div className="gfs-container">
+    <section className="site-section">
+      <div className="site-container">
         <h1 className="site-display text-section">Projects</h1>
         {projects.length === 0 ? (
           <p className="mt-6 text-muted-foreground">

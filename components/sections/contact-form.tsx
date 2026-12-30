@@ -44,7 +44,7 @@ export function ContactForm() {
     return (
       <div
         role="status"
-        className="flex max-w-[60ch] items-start gap-3 rounded bg-success-container p-6 text-on-success-container"
+        className="flex max-w-[60ch] items-start gap-3 rounded-control bg-success-container p-6 text-on-success-container"
       >
         <CheckCircle2 className="mt-0.5 size-5 shrink-0" aria-hidden />
         <div>
@@ -76,7 +76,7 @@ export function ContactForm() {
             }
             aria-invalid={errors.name ? true : undefined}
             aria-describedby={errors.name ? "name-error" : undefined}
-            className={cn("gfs-field", errors.name && "border-destructive")}
+            className={cn("site-input", errors.name && "border-destructive")}
           />
           <FieldError id="name-error" message={errors.name} />
         </div>
@@ -95,7 +95,7 @@ export function ContactForm() {
             }
             aria-invalid={errors.email ? true : undefined}
             aria-describedby={errors.email ? "email-error" : undefined}
-            className={cn("gfs-field", errors.email && "border-destructive")}
+            className={cn("site-input", errors.email && "border-destructive")}
           />
           <FieldError id="email-error" message={errors.email} />
         </div>
@@ -115,7 +115,7 @@ export function ContactForm() {
           aria-invalid={errors.message ? true : undefined}
           aria-describedby={errors.message ? "message-error" : undefined}
           className={cn(
-            "gfs-field resize-y",
+            "site-input resize-y",
             errors.message && "border-destructive",
           )}
         />

@@ -1,9 +1,9 @@
-import { inputClass } from "../_components/ui";
 import type { Experience } from "@/db/schema";
 import { getExperienceKindList, getAllExperiences } from "@/db/queries";
 import { saveExperience } from "../actions";
-import { Field, TextArea, Checkbox } from "../_components/fields";
-import { SubmitButton } from "../_components/submit-button";
+import { Checkbox, Field, Select, TextArea } from "../_components/fields";
+import { SaveBar } from "../_components/submit-button";
+import { Section } from "../_components/ui";
 
 export async function ExperienceForm({
   experience,
@@ -14,7 +14,7 @@ export async function ExperienceForm({
 
   if (kinds.length === 0) {
     return (
-      <p className="text-sm text-muted-foreground">
+      <p className="text-muted-foreground">
         Create an experience type first, then add experience here.
       </p>
     );
@@ -26,87 +26,91 @@ export async function ExperienceForm({
     : (await getAllExperiences()).length + 1;
 
   return (
-    <form action={saveExperience} className="space-y-5">
+    <form action={saveExperience}>
       {experience && <input type="hidden" name="id" value={experience.id} />}
 
-      <div className="space-y-1.5">
-        <label htmlFor="kind" className="text-sm font-medium text-foreground">
-          Type
-        </label>
-        <select
-          id="kind"
-          name="kind"
-          defaultValue={defaultKindId}
-          className={inputClass}
-        >
-          {kinds.map((kind) => (
-            <option key={kind.id} value={kind.id}>
-              {kind.name}
-            </option>
-          ))}
-        </select>
-        <p className="text-xs text-muted-foreground">
-          Manage available types from the &quot;Manage types&quot; page.
-        </p>
-      </div>
+      <Section title="Role">
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+          <Field
+            label="Title"
+            name="title"
+            defaultValue={experience?.title}
+            required
+          />
+          <Field
+            label="Company"
+            name="company"
+            defaultValue={experience?.company}
+          />
+          <Field
+            label="Location"
+            name="location"
+            defaultValue={experience?.location}
+          />
+          <Select label="Type" name="kind" defaultValue={defaultKindId}>
+            {kinds.map((kind) => (
+              <option key={kind.id} value={kind.id}>
+                {kind.name}
+              </option>
+            ))}
+          </Select>
+        </div>
+      </Section>
 
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-        <Field
-          label="Title"
-          name="title"
-          defaultValue={experience?.title}
-          required
-        />
-        <Field
-          label="Company"
-          name="company"
-          defaultValue={experience?.company}
-        />
-        <Field
-          label="Location"
-          name="location"
-          defaultValue={experience?.location}
-        />
-        <Field
-          label="Sort order"
-          name="sortOrder"
-          type="number"
-          defaultValue={defaultSortOrder}
-        />
-        <Field
-          label="Start date"
-          name="startDate"
-          defaultValue={experience?.startDate}
-          placeholder="Jan 2024"
-        />
-        <Field
-          label="End date"
-          name="endDate"
-          defaultValue={experience?.endDate}
-          placeholder="Present"
-        />
-      </div>
+      <Section title="When" hint="Shown exactly as you type it.">
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+          <Field
+            label="Start"
+            name="startDate"
+            defaultValue={experience?.startDate}
+            placeholder="Jan 2024"
+          />
+          <Field
+            label="End"
+            name="endDate"
+            defaultValue={experience?.endDate}
+            placeholder="Present"
+          />
+        </div>
+        <div className="mt-3">
+          <Checkbox
+            label="I work here now"
+            name="current"
+            defaultChecked={experience?.current}
+          />
+        </div>
+      </Section>
 
-      <TextArea
-        label="Responsibilities"
-        name="responsibilities"
-        defaultValue={experience?.responsibilities.join("\n")}
-        rows={5}
-        hint="One bullet point per line."
-      />
-      <Field
-        label="Technologies"
-        name="technologies"
-        defaultValue={experience?.technologies.join(", ")}
-        hint="Comma-separated (e.g. Next.js, FastAPI)."
-      />
-      <Checkbox
-        label="Currently working here"
-        name="current"
-        defaultChecked={experience?.current}
-      />
+      <Section title="What you did">
+        <div className="space-y-6">
+          <TextArea
+            label="Points"
+            name="responsibilities"
+            defaultValue={experience?.responsibilities.join("\n")}
+            rows={9}
+            hint="One per line: what you did, then the result. The homepage shows the first five."
+          />
+          <Field
+            label="Technologies"
+            name="technologies"
+            defaultValue={experience?.technologies.join(", ")}
+            hint="Separate with commas. Shown on the resume only."
+          />
+          <div className="sm:max-w-36">
+            <Field
+              label="Position"
+              name="sortOrder"
+              type="number"
+              defaultValue={defaultSortOrder}
+            />
+          </div>
+        </div>
+      </Section>
 
-      <SubmitButton label={experience ? "Update" : "Create"} />
+      <SaveBar
+        label={experience ? "Save experience" : "Add experience"}
+        viewHref="/#experience"
+      />
     </form>
   );
 }

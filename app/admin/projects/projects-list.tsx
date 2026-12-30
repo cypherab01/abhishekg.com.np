@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useOptimistic, useTransition } from "react";
 import Link from "next/link";
 import { Pencil, GripVertical } from "lucide-react";
 import { toast } from "sonner";
@@ -9,8 +9,15 @@ import { deleteProject, reorderProjects, setProjectFlag } from "../actions";
 import { DeleteButton } from "../_components/delete-button";
 import { SortableTable } from "../_components/sortable-list";
 import { Switch } from "../_components/switch";
-import { Pill, thClass, tdClass, trClass } from "../_components/ui";
+import {
+  handleClass,
+  iconButtonClass,
+  tdClass,
+  thClass,
+  trClass,
+} from "../_components/ui";
 import { cn } from "@/lib/utils";
+import { splitProjectName } from "@/lib/project-name";
 
 export function ProjectsList({
   projects,
@@ -20,7 +27,7 @@ export function ProjectsList({
   categories: { id: number; name: string }[];
 }) {
   const categoryName = (id: number) =>
-    categories.find((c) => c.id === id)?.name ?? "—";
+    categories.find((c) => c.id === id)?.name ?? "None";
 
   async function handleReorder(ids: number[]) {
     try {
@@ -57,20 +64,21 @@ export function ProjectsList({
           <th className={thClass}>Project</th>
           <th className={cn(thClass, "hidden md:table-cell")}>Category</th>
           <th className={cn(thClass, "hidden lg:table-cell")}>Status</th>
-          <th className={cn(thClass, "hidden lg:table-cell")}>Screens</th>
-          <th className={cn(thClass, "w-20")}>Active</th>
-          <th className={cn(thClass, "w-20")}>Featured</th>
-          <th className={cn(thClass, "w-24 text-right")}>Actions</th>
+          <th className={cn(thClass, "hidden md:table-cell")}>Public</th>
+          <th className={cn(thClass, "hidden md:table-cell")}>On homepage</th>
+          <th className={cn(thClass, "md:w-24 pr-0 text-right")}>
+                      <span className="sr-only md:not-sr-only">Actions</span>
+                    </th>
         </tr>
       }
     >
       {(project, handleProps) => (
         <>
-          <td className={cn(tdClass, "w-10 pr-0")}>
+          <td className={cn(tdClass, "w-12 py-1.5 pr-1")}>
             <button
               type="button"
               {...handleProps}
-              className="cursor-grab touch-none rounded-md p-1 text-muted-foreground/60 hover:bg-muted hover:text-foreground active:cursor-grabbing"
+              className={handleClass}
               aria-label={`Reorder ${project.name}`}
             >
               <GripVertical className="size-4" />
@@ -80,11 +88,18 @@ export function ProjectsList({
           <td className={tdClass}>
             <Link
               href={`/admin/projects/${project.id}`}
-              className="font-medium text-foreground hover:underline"
+              className="inline-block py-1 font-bold hover:underline"
             >
-              {project.name}
+              {splitProjectName(project.name).name}
             </Link>
-            <p className="text-xs text-muted-foreground">{project.slug}</p>
+            <p className="max-w-[44ch] text-sm text-muted-foreground">
+              {splitProjectName(project.name).descriptor}
+            </p>
+            {/* The switches move under the name where their columns do not fit. */}
+            <div className="mt-1 flex flex-wrap gap-x-6 md:hidden">
+              <FlagSwitch project={project} flag="isActive" showLabel />
+              <FlagSwitch project={project} flag="featured" showLabel />
+            </div>
           </td>
 
           <td
@@ -93,33 +108,25 @@ export function ProjectsList({
             {categoryName(project.categoryId)}
           </td>
 
-          <td className={cn(tdClass, "hidden lg:table-cell")}>
-            {project.status ? (
-              <Pill>{project.status}</Pill>
-            ) : (
-              <span className="text-muted-foreground">—</span>
-            )}
-          </td>
-
           <td
             className={cn(tdClass, "hidden text-muted-foreground lg:table-cell")}
           >
-            {project.images.length}
+            {project.status || "None"}
           </td>
 
-          <td className={cn(tdClass, "w-20")}>
-            <FlagSwitch project={project} flag="isActive" label="Active" />
+          <td className={cn(tdClass, "hidden py-1.5 md:table-cell")}>
+            <FlagSwitch project={project} flag="isActive" />
           </td>
 
-          <td className={cn(tdClass, "w-20")}>
-            <FlagSwitch project={project} flag="featured" label="Featured" />
+          <td className={cn(tdClass, "hidden py-1.5 md:table-cell")}>
+            <FlagSwitch project={project} flag="featured" />
           </td>
 
-          <td className={cn(tdClass, "w-24")}>
-            <div className="flex items-center justify-end gap-1">
+          <td className={cn(tdClass, "md:w-24 py-1.5 pr-0")}>
+            <div className="flex justify-end">
               <Link
                 href={`/admin/projects/${project.id}`}
-                className="state-layer rounded-full p-2 text-muted-foreground hover:text-foreground"
+                className={cn(iconButtonClass, "hidden md:inline-flex")}
                 aria-label={`Edit ${project.name}`}
               >
                 <Pencil className="size-4" />
@@ -128,7 +135,6 @@ export function ProjectsList({
                 <input type="hidden" name="id" value={project.id} />
                 <input type="hidden" name="name" value={project.name} />
                 <DeleteButton
-                  compact
                   confirmLabel={`Delete "${project.name}"?`}
                 />
               </form>
@@ -140,6 +146,15 @@ export function ProjectsList({
   );
 }
 
+const FLAGS = {
+  isActive: { label: "Public", on: "is now public", off: "is now hidden" },
+  featured: {
+    label: "On homepage",
+    on: "is now on the homepage",
+    off: "is no longer on the homepage",
+  },
+};
+
 /**
  * Flips immediately and saves in the background, rolling back if the save
  * fails, so the table never shows a state the database doesn't hold.
@@ -147,36 +162,42 @@ export function ProjectsList({
 function FlagSwitch({
   project,
   flag,
-  label,
+  showLabel = false,
 }: {
   project: Project;
-  flag: "isActive" | "featured";
-  label: string;
+  flag: keyof typeof FLAGS;
+  showLabel?: boolean;
 }) {
-  const [checked, setChecked] = useState(project[flag]);
+  const [checked, setOptimistic] = useOptimistic(project[flag]);
   const [pending, startTransition] = useTransition();
+  const { label, on, off } = FLAGS[flag];
+  const { name } = splitProjectName(project.name);
 
   function handleChange(next: boolean) {
-    setChecked(next);
     startTransition(async () => {
+      setOptimistic(next);
       try {
         await setProjectFlag(project.id, flag, next);
-        toast.success(
-          `${project.name} ${next ? "is now" : "is no longer"} ${label.toLowerCase()}`,
-        );
+        toast.success(`${name} ${next ? on : off}`);
       } catch {
-        setChecked(!next);
-        toast.error(`Couldn't update "${project.name}"`);
+        toast.error(`Couldn't update ${name}`);
       }
     });
   }
 
   return (
-    <Switch
-      checked={checked}
-      onCheckedChange={handleChange}
-      disabled={pending}
-      label={`${label}: ${project.name}`}
-    />
+    <span className="inline-flex items-center gap-2">
+      <Switch
+        checked={checked}
+        onCheckedChange={handleChange}
+        disabled={pending}
+        label={`${label}: ${name}`}
+      />
+      {showLabel && (
+        <span className="text-sm" aria-hidden>
+          {label}
+        </span>
+      )}
+    </span>
   );
 }

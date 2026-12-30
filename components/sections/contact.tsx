@@ -6,9 +6,9 @@ export function ContactSection({ profile }: { profile: Profile }) {
     <section
       id="contact"
       aria-labelledby="contact-heading"
-      className="site-field gfs-section"
+      className="site-field site-section"
     >
-      <div className="gfs-container grid gap-x-16 gap-y-10 md:grid-cols-[2fr_3fr]">
+      <div className="site-container grid gap-x-16 gap-y-10 md:grid-cols-[2fr_3fr]">
         <div>
           <h2 id="contact-heading" className="site-display text-section">
             Tell me what you’re building.

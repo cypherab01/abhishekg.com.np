@@ -1,6 +1,6 @@
 "use client";
 
-import { FolderTree, GripVertical } from "lucide-react";
+import { GripVertical } from "lucide-react";
 import { toast } from "sonner";
 import { verticalListSortingStrategy } from "@dnd-kit/sortable";
 import type { ProjectCategory } from "@/db/schema";
@@ -11,7 +11,7 @@ import {
 } from "../../actions";
 import { DeleteButton } from "../../_components/delete-button";
 import { SortableList } from "../../_components/sortable-list";
-import { Pill, rowInputClass } from "../../_components/ui";
+import { handleClass, inputClass } from "../../_components/ui";
 import { cn } from "@/lib/utils";
 
 export function CategoriesList({
@@ -35,31 +35,28 @@ export function CategoriesList({
       items={categories}
       onReorder={handleReorder}
       strategy={verticalListSortingStrategy}
-      className="space-y-1.5"
+      className="border-b border-outline-variant"
     >
       {(category, handleProps, isDragging) => {
         const count = countByCategoryId[category.id] ?? 0;
         return (
           <div
             className={cn(
-              "group flex flex-col gap-2 rounded-xl border border-transparent p-2 transition-colors hover:border-border hover:bg-background/60 sm:flex-row sm:items-center sm:gap-3",
-              isDragging && "border-border bg-surface-sunken",
+              "grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-2 border-t border-outline-variant bg-background py-2",
+              isDragging && "bg-surface-sunken",
             )}
           >
-            <div className="flex items-center gap-1">
+            <div>
               <button
                 type="button"
                 {...handleProps}
-                className="cursor-grab touch-none rounded-md p-1 text-muted-foreground/60 hover:bg-muted hover:text-foreground active:cursor-grabbing"
+                className={handleClass}
                 aria-label={`Reorder ${category.name}`}
               >
                 <GripVertical className="size-4" />
               </button>
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground">
-                <FolderTree className="size-4" aria-hidden />
-              </span>
             </div>
-            <div className="flex-1">
+            <div className="max-w-md">
               <label className="sr-only" htmlFor={`project-category-${category.id}`}>
                 Category name
               </label>
@@ -68,13 +65,13 @@ export function CategoriesList({
                 category={category}
               />
             </div>
-            <div className="flex items-center gap-2 pl-16 sm:pl-0">
-              <Pill tone={count > 0 ? "accent" : "neutral"}>
+            <div className="flex items-center gap-3 text-sm text-muted-foreground">
+              <span className="whitespace-nowrap">
                 {count} {count === 1 ? "project" : "projects"}
-              </Pill>
+              </span>
               <form action={deleteProjectCategory}>
                 <input type="hidden" name="id" value={category.id} />
-                <DeleteButton compact confirmLabel={`Delete category "${category.name}"?`} />
+                <DeleteButton confirmLabel={`Delete category "${category.name}"?`} />
               </form>
             </div>
           </div>
@@ -116,7 +113,7 @@ function NameInput({
     <input
       id={id}
       defaultValue={category.name}
-      className={rowInputClass}
+      className={inputClass}
       onBlur={(e) => void save(e.currentTarget)}
       onKeyDown={(e) => {
         if (e.key === "Enter") e.currentTarget.blur();

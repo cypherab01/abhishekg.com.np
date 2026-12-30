@@ -1,16 +1,18 @@
 import Link from "next/link";
-import { Plus, Pencil, Settings2, Briefcase } from "lucide-react";
+import { Pencil } from "lucide-react";
 import { getExperienceGroups } from "@/db/queries";
 import { deleteExperience } from "../actions";
 import { DeleteButton } from "../_components/delete-button";
 import { FlashToast } from "../_components/flash-toast";
 import {
+  EmptyState,
   PageHeader,
-  Pill,
+  Tag,
   TableShell,
   thClass,
   tdClass,
   trClass,
+  iconButtonClass,
 } from "../_components/ui";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { cn } from "@/lib/utils";
@@ -32,59 +34,40 @@ export default async function AdminExperiencePage({
       {sp.saved && <FlashToast message="Experience saved" />}
       <PageHeader
         title="Experience"
-        description="Your work history, grouped by type."
         action={
-          <div className="flex items-center gap-2">
+          <>
             <Link
               href="/admin/experience/types"
-              className={cn(buttonVariants({ variant: "outline" }))}
+              className={buttonVariants({ variant: "outline" })}
             >
-              <Settings2 className="size-4 mr-1.5" />
               Manage types
             </Link>
             <Link
               href="/admin/experience/new"
-              className={cn(buttonVariants({ variant: "default" }))}
+              className={buttonVariants()}
             >
-              <Plus className="size-4 mr-1.5" />
               Add experience
             </Link>
-          </div>
+          </>
         }
       />
 
       {isEmpty ? (
-        <div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed border-border bg-card px-6 py-16 text-center">
-          <span className="flex size-12 items-center justify-center rounded-2xl bg-accent text-accent-foreground">
-            <Briefcase className="size-6" aria-hidden />
-          </span>
-          <div>
-            <p className="font-medium text-foreground">No experience yet</p>
-            <p className="text-sm text-muted-foreground">
-              Add your first entry to build out your work history.
-            </p>
-          </div>
-          <Link
-            href="/admin/experience/new"
-            className={cn(buttonVariants({ variant: "default" }))}
-          >
-            <Plus className="size-4 mr-1.5" />
-            Add experience
-          </Link>
-        </div>
+        <EmptyState
+          title="No experience yet"
+          href="/admin/experience/new"
+          action="Add experience"
+        >
+          Add your first entry to build out your work history.
+        </EmptyState>
       ) : (
-        <div className="space-y-8">
+        <div className="space-y-12">
           {experienceGroups
             // A type with nothing in it has no table to show.
             .filter((group) => group.items.length > 0)
             .map((group) => (
-              <section key={group.id} className="space-y-3">
-                <div className="flex items-center gap-2">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                    {group.label}
-                  </p>
-                  <Pill>{group.items.length}</Pill>
-                </div>
+              <section key={group.id}>
+                <h2 className="pb-3 text-xl font-bold">{group.label}</h2>
 
                 <TableShell>
                   <thead>
@@ -99,33 +82,34 @@ export default async function AdminExperiencePage({
                       <th className={cn(thClass, "hidden sm:table-cell")}>
                         Period
                       </th>
-                      <th className={cn(thClass, "w-24 text-right")}>
-                        Actions
-                      </th>
+                      <th className={cn(thClass, "md:w-24 pr-0 text-right")}>
+                      <span className="sr-only md:not-sr-only">Actions</span>
+                    </th>
                     </tr>
                   </thead>
                   <tbody>
                     {group.items.map((exp) => (
                       <tr key={exp.id} className={trClass}>
                         <td className={tdClass}>
-                          <div className="flex items-center gap-2">
+                          <div className="flex flex-wrap items-baseline gap-x-2">
                             <Link
                               href={`/admin/experience/${exp.id}`}
-                              className="font-medium text-foreground hover:underline"
+                              className="inline-block py-1 font-bold hover:underline"
                             >
                               {exp.title}
                             </Link>
                             {exp.current && (
-                              <Pill tone="success">Current</Pill>
+                              <Tag>Now</Tag>
                             )}
                           </div>
                           {/* Folded in for the widths that drop those
                               columns, so nothing is simply lost. */}
-                          <p className="text-xs text-muted-foreground md:hidden">
-                            {[exp.company, `${exp.startDate} – ${exp.endDate}`]
-                              .filter(Boolean)
-                              .join(" · ")}
-                          </p>
+                          <p className="text-muted-foreground md:hidden">
+              {exp.company}
+              <span className="block">
+                {[exp.startDate, exp.endDate].filter(Boolean).join(" – ")}
+              </span>
+            </p>
                         </td>
 
                         <td
@@ -134,7 +118,7 @@ export default async function AdminExperiencePage({
                             "hidden text-muted-foreground md:table-cell",
                           )}
                         >
-                          {exp.company || "—"}
+                          {exp.company || "None"}
                         </td>
 
                         <td
@@ -143,7 +127,7 @@ export default async function AdminExperiencePage({
                             "hidden text-muted-foreground lg:table-cell",
                           )}
                         >
-                          {exp.location || "—"}
+                          {exp.location || "None"}
                         </td>
 
                         <td
@@ -154,14 +138,14 @@ export default async function AdminExperiencePage({
                         >
                           {exp.startDate || exp.endDate
                             ? `${exp.startDate} – ${exp.endDate}`
-                            : "—"}
+                            : "None"}
                         </td>
 
-                        <td className={cn(tdClass, "w-24")}>
-                          <div className="flex items-center justify-end gap-1">
+                        <td className={cn(tdClass, "md:w-24 py-1.5 pr-0")}>
+                          <div className="flex justify-end">
                             <Link
                               href={`/admin/experience/${exp.id}`}
-                              className="state-layer rounded-full p-2 text-muted-foreground hover:text-foreground"
+                              className={cn(iconButtonClass, "hidden md:inline-flex")}
                               aria-label={`Edit ${exp.title}`}
                             >
                               <Pencil className="size-4" />
@@ -169,7 +153,6 @@ export default async function AdminExperiencePage({
                             <form action={deleteExperience}>
                               <input type="hidden" name="id" value={exp.id} />
                               <DeleteButton
-                                compact
                                 confirmLabel={`Delete "${exp.title}"?`}
                               />
                             </form>

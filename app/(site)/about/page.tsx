@@ -26,8 +26,8 @@ export default async function AboutPage() {
 
   return (
     <>
-      <section className="gfs-section">
-        <div className="gfs-container grid gap-x-16 gap-y-10 md:grid-cols-[3fr_2fr]">
+      <section className="site-section">
+        <div className="site-container grid gap-x-16 gap-y-10 md:grid-cols-[3fr_2fr]">
           <div>
             <h1 className="site-display text-section">{profile.name}</h1>
             <p className="mt-6 max-w-[54ch] whitespace-pre-line text-lead leading-relaxed text-muted-foreground">

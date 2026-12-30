@@ -1,178 +1,235 @@
 import Link from "next/link";
 import {
-  Briefcase,
-  FolderGit2,
-  GraduationCap,
-  Wrench,
-  MessageSquare,
-  User,
-  ChevronRight,
-  Plus,
-  Inbox,
-} from "lucide-react";
-import {
-  getAllExperiences,
-  getProjects,
   getEducation,
-  getSkills,
+  getExperienceGroups,
   getMessages,
+  getProfile,
+  getProjects,
+  getSkillGroups,
 } from "@/db/queries";
-import { cn } from "@/lib/utils";
-import { Card } from "./_components/ui";
+import type { Project } from "@/db/schema";
+import { splitProjectName } from "@/lib/project-name";
+import { PageHeader } from "./_components/ui";
 
-export default async function AdminDashboard() {
-  const [experiences, projects, education, skills, messages] =
+const dayFormat = new Intl.DateTimeFormat("en-GB", {
+  day: "numeric",
+  month: "short",
+});
+
+const linkClass = "underline underline-offset-4 hover:decoration-2";
+
+function ProjectNames({ projects }: { projects: Project[] }) {
+  return projects.map((project, i) => (
+    <span key={project.id}>
+      {i > 0 && ", "}
+      <Link
+        href={`/admin/projects/${project.id}`}
+        className={`${linkClass} inline-block py-0.5`}
+      >
+        {splitProjectName(project.name).name}
+      </Link>
+    </span>
+  ));
+}
+
+/** One part of the public site: its name, what visitors see now, the way in. */
+function SiteRow({
+  label,
+  href,
+  children,
+}: {
+  label: string;
+  href: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <li className="grid grid-cols-[1fr_auto] gap-x-6 gap-y-1 border-t border-outline-variant py-4 md:grid-cols-[9rem_minmax(0,1fr)_auto]">
+      <h3 className="font-bold">{label}</h3>
+      <Link
+        href={href}
+        aria-label={`Edit ${label.toLowerCase()}`}
+        className={`${linkClass} -my-2 inline-flex min-h-10 items-center self-start font-semibold md:order-last`}
+      >
+        Edit
+      </Link>
+      <div className="col-span-2 max-w-[62ch] space-y-1 text-muted-foreground md:col-span-1">
+        {children}
+      </div>
+    </li>
+  );
+}
+
+export default async function AdminOverview() {
+  const [profile, groups, projects, education, skillGroups, messages] =
     await Promise.all([
-      getAllExperiences(),
+      getProfile(),
+      getExperienceGroups(),
       getProjects(),
       getEducation(),
-      getSkills(),
+      getSkillGroups(),
       getMessages(),
     ]);
 
-  const unread = messages.filter((m) => !m.read).length;
-  const recent = messages.slice(0, 5);
+  const unread = messages.filter((message) => !message.read);
 
-  // One accent, used consistently — a colour per card would read as decoration
-  // rather than information.
-  const stats = [
-    { label: "Experience", href: "/admin/experience", icon: Briefcase, count: experiences.length },
-    { label: "Projects", href: "/admin/projects", icon: FolderGit2, count: projects.length },
-    { label: "Education", href: "/admin/education", icon: GraduationCap, count: education.length },
-    { label: "Skills", href: "/admin/skills", icon: Wrench, count: skills.length },
-    { label: "Messages", href: "/admin/messages", icon: MessageSquare, count: messages.length },
-  ];
+  const visible = projects.filter((project) => project.isActive);
+  const onHomepage = visible.filter((project) => project.featured);
+  const elsewhere = visible.filter((project) => !project.featured);
+  const hidden = projects.filter((project) => !project.isActive);
 
-  const quickActions = [
-    { label: "New project", href: "/admin/projects/new", icon: FolderGit2 },
-    { label: "New experience", href: "/admin/experience/new", icon: Briefcase },
-    { label: "New education", href: "/admin/education/new", icon: GraduationCap },
-    { label: "Edit profile", href: "/admin/profile", icon: User },
-  ];
+  const jobs = groups.flatMap((group) => group.items);
+  const current = jobs.filter((job) => job.current);
+  const past = jobs.length - current.length;
+
+  // Gaps a visitor would notice. Nothing here means nothing to do.
+  const gaps = [
+    {
+      label: "No screenshot",
+      projects: visible.filter((project) => project.images.length === 0),
+    },
+    {
+      label: "No summary",
+      projects: visible.filter((project) => !project.summary?.trim()),
+    },
+  ].filter((gap) => gap.projects.length > 0);
 
   return (
-    <div className="space-y-8">
-      <header>
-        <h1 className="text-2xl leading-8">Dashboard</h1>
-        <p className="mt-2 max-w-[60ch] text-sm text-muted-foreground">
-          An overview of everything on your portfolio.
-          {unread > 0 && (
-            <>
-              {" "}
-              You have{" "}
-              <Link
-                href="/admin/messages?tab=unread"
-                className="font-medium text-link underline underline-offset-2"
-              >
-                {unread} unread message{unread === 1 ? "" : "s"}
-              </Link>
-              .
-            </>
-          )}
-        </p>
-      </header>
+    <div>
+      <PageHeader title="Overview" />
 
-      {/* Stat cards */}
-      <section aria-label="Content overview">
-        <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-          {stats.map((stat) => (
-            <Link
-              key={stat.href}
-              href={stat.href}
-              className="state-layer group rounded-2xl border border-outline-variant bg-surface-tinted p-5 transition-colors duration-200 ease-standard hover:border-border"
-            >
-              <div className="flex items-center justify-between">
-                <span className="flex size-10 items-center justify-center rounded-full bg-accent text-accent-foreground">
-                  <stat.icon className="size-5" aria-hidden />
-                </span>
-                <ChevronRight
-                  className="size-5 text-subtle-foreground transition-transform duration-200 ease-standard group-hover:translate-x-[3px]"
-                  aria-hidden
-                />
-              </div>
-              <p className="mt-4 text-3xl leading-10 tabular-nums">
-                {stat.count}
-              </p>
-              <p className="text-sm text-muted-foreground">{stat.label}</p>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      {/* Recent messages + quick actions */}
-      <div className="grid gap-6 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
-          <div className="flex items-center justify-between border-b border-outline-variant px-5 py-4">
-            <h2 className="text-base font-medium">Recent messages</h2>
-            <Link
-              href="/admin/messages"
-              className="text-sm font-medium text-link underline-offset-4 hover:underline"
-            >
-              View all
-            </Link>
-          </div>
-          {recent.length === 0 ? (
-            <div className="flex flex-col items-center gap-2 px-5 py-14 text-center">
-              <Inbox className="size-6 text-subtle-foreground" aria-hidden />
-              <p className="text-sm text-muted-foreground">
-                No messages yet. Anything sent from the contact form lands here.
-              </p>
-            </div>
-          ) : (
-            <ul className="divide-y divide-outline-variant">
-              {recent.map((msg) => (
-                <li key={msg.id}>
+      <section aria-labelledby="new-messages">
+        {unread.length > 0 ? (
+          <div className="site-field rounded-control p-5 md:p-7">
+            <h2 id="new-messages" className="site-display text-3xl">
+              {unread.length} new {unread.length === 1 ? "message" : "messages"}
+            </h2>
+            <ul className="mt-4">
+              {unread.slice(0, 4).map((message) => (
+                <li key={message.id} className="border-t border-border">
                   <Link
-                    href="/admin/messages"
-                    className="state-layer flex items-center gap-3 px-5 py-4"
+                    href={`/admin/messages?id=${message.id}`}
+                    className="group grid grid-cols-[minmax(0,1fr)_auto] gap-x-5 py-3"
                   >
-                    <span
-                      className={cn(
-                        "size-2 shrink-0 rounded-full",
-                        msg.read ? "bg-transparent" : "bg-primary",
-                      )}
-                      aria-hidden
-                    />
-                    <span className="min-w-0 flex-1">
-                      <span className="flex items-center gap-2">
-                        <span className="truncate text-sm font-medium text-foreground">
-                          {msg.name}
-                        </span>
-                        {!msg.read && <span className="sr-only">(unread)</span>}
-                      </span>
-                      <span className="block truncate text-xs text-muted-foreground">
-                        {msg.message}
-                      </span>
+                    <span className="truncate font-bold group-hover:underline">
+                      {message.name}
                     </span>
-                    <time className="shrink-0 text-xs text-muted-foreground">
-                      {msg.createdAt.toLocaleDateString()}
+                    <time
+                      dateTime={message.createdAt.toISOString()}
+                      className="tabular-nums"
+                    >
+                      {dayFormat.format(message.createdAt)}
                     </time>
+                    <span className="col-span-2 line-clamp-2 max-w-[70ch]">
+                      {message.message}
+                    </span>
                   </Link>
                 </li>
               ))}
             </ul>
-          )}
-        </Card>
-
-        <Card className="p-5">
-          <h2 className="text-base font-medium">Quick actions</h2>
-          <div className="mt-4 grid gap-2">
-            {quickActions.map((action) => (
+            {unread.length > 4 && (
               <Link
-                key={action.href}
-                href={action.href}
-                className="state-layer flex h-14 items-center gap-3 rounded-full border border-outline-variant px-4 text-sm font-medium text-foreground transition-colors duration-200 ease-standard hover:border-border"
+                href="/admin/messages?tab=unread"
+                className="site-link inline-block py-2"
               >
-                <span className="flex size-8 items-center justify-center rounded-full bg-accent text-accent-foreground">
-                  <action.icon className="size-4" aria-hidden />
-                </span>
-                {action.label}
-                <Plus className="ml-auto size-4 text-subtle-foreground" aria-hidden />
+                See all new messages
               </Link>
-            ))}
+            )}
           </div>
-        </Card>
-      </div>
+        ) : (
+          <p className="text-muted-foreground">
+            <span id="new-messages">No new messages.</span>{" "}
+            {messages.length > 0 && (
+              <Link href="/admin/messages" className={linkClass}>
+                Read earlier ones
+              </Link>
+            )}
+          </p>
+        )}
+      </section>
+
+      <section aria-labelledby="on-site" className="mt-12">
+        <h2 id="on-site" className="pb-3 text-xl font-bold">
+          What visitors see now
+        </h2>
+        <ul className="border-b border-outline-variant">
+          <SiteRow label="Profile" href="/admin/profile">
+            <p>
+              {[profile?.name, profile?.role, profile?.location]
+                .filter(Boolean)
+                .join(", ")}
+            </p>
+          </SiteRow>
+          <SiteRow label="Projects" href="/admin/projects">
+            {onHomepage.length > 0 && (
+              <p>
+                On the homepage: <ProjectNames projects={onHomepage} />
+              </p>
+            )}
+            {elsewhere.length > 0 && (
+              <p>
+                Projects page only: <ProjectNames projects={elsewhere} />
+              </p>
+            )}
+            {hidden.length > 0 && (
+              <p>
+                Hidden: <ProjectNames projects={hidden} />
+              </p>
+            )}
+            {projects.length === 0 && <p>None yet</p>}
+          </SiteRow>
+          <SiteRow label="Experience" href="/admin/experience">
+            {current.map((job) => (
+              <p key={job.id}>
+                Now: {[job.title, job.company].filter(Boolean).join(", ")}
+              </p>
+            ))}
+            <p>
+              {past} earlier {past === 1 ? "role" : "roles"}
+            </p>
+          </SiteRow>
+          <SiteRow label="Education" href="/admin/education">
+            <p>
+              {education[0]
+                ? [education[0].degree, education[0].institution]
+                    .filter(Boolean)
+                    .join(", ")
+                : "None yet"}
+            </p>
+          </SiteRow>
+          <SiteRow label="Skills" href="/admin/skills">
+            <p>
+              {skillGroups.map((group) => group.label).join(", ") || "None yet"}
+            </p>
+          </SiteRow>
+          <SiteRow label="Resume" href="/admin/resume">
+            <p>
+              Built from the parts above.{" "}
+              <a
+                href="/api/resume"
+                target="_blank"
+                className={linkClass}
+              >
+                Open the PDF
+              </a>
+            </p>
+          </SiteRow>
+        </ul>
+      </section>
+
+      {gaps.length > 0 && (
+        <section aria-labelledby="gaps" className="mt-12">
+          <h2 id="gaps" className="text-xl font-bold">
+            Still missing on public projects
+          </h2>
+          <ul className="mt-3 space-y-2 text-muted-foreground">
+            {gaps.map((gap) => (
+              <li key={gap.label}>
+                {gap.label}: <ProjectNames projects={gap.projects} />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
     </div>
   );
 }

@@ -4,6 +4,7 @@ import { useId, useMemo, useState } from "react";
 import {
   DndContext,
   closestCenter,
+  KeyboardSensor,
   PointerSensor,
   useSensor,
   useSensors,
@@ -11,12 +12,13 @@ import {
 } from "@dnd-kit/core";
 import {
   SortableContext,
+  sortableKeyboardCoordinates,
   verticalListSortingStrategy,
   useSortable,
   arrayMove,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { GripVertical, Eye, RefreshCw } from "lucide-react";
+import { GripVertical } from "lucide-react";
 import type {
   Education,
   Project,
@@ -26,8 +28,9 @@ import type {
   ResumeSectionKey,
 } from "@/db/schema";
 import { saveResumeConfig } from "../actions";
-import { Card, inputClass } from "../_components/ui";
-import { SubmitButton } from "../_components/submit-button";
+import { Section, handleClass, inputClass } from "../_components/ui";
+import { SaveBar } from "../_components/submit-button";
+import { Button } from "@/components/ui/button";
 
 type ExperienceGroup = {
   id: number;
@@ -69,12 +72,12 @@ const HEADER_FIELD_LABELS: Record<ResumeHeaderField, string> = {
 function experienceLabel(item: ExperienceGroup["items"][number]) {
   const range = `${item.startDate}–${item.current ? "Present" : item.endDate}`;
   return item.company
-    ? `${item.title} — ${item.company} (${range})`
+    ? `${item.title}, ${item.company} (${range})`
     : `${item.title} (${range})`;
 }
 
 function educationLabel(item: Education) {
-  return `${item.degree} — ${item.institution} (${item.startDate}–${item.endDate})`;
+  return `${item.degree}, ${item.institution} (${item.startDate}–${item.endDate})`;
 }
 
 function initLineSelections<T extends { id: number }>(
@@ -125,15 +128,15 @@ function LineChecklist({
   if (lines.length === 0) return null;
   const selected = selections.get(itemId);
   return (
-    <div className="ml-6 space-y-1 border-l border-border pl-3">
+    <div className="ml-7 pb-2">
       {lines.map((line, i) => (
         <label
           key={i}
-          className="flex items-start gap-2 text-xs text-muted-foreground"
+          className="flex min-h-7 items-start gap-3 py-0.5 text-sm text-muted-foreground"
         >
           <input
             type="checkbox"
-            className="mt-0.5 size-3.5 shrink-0 accent-primary"
+            className="mt-0.5 size-4 shrink-0 accent-primary"
             checked={selected?.has(i) ?? true}
             onChange={() => onToggle(itemId, i)}
           />
@@ -158,28 +161,29 @@ function SortableSectionRow({
     <div
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
-      className="flex items-center gap-3 rounded-xl border border-border bg-card px-3.5 py-2.5"
+      className="flex items-center gap-2 border-t border-outline-variant bg-background py-1"
     >
       <button
         type="button"
         {...attributes}
         {...listeners}
-        className="cursor-grab touch-none text-muted-foreground"
+        className={handleClass}
         aria-label={`Reorder ${SECTION_LABELS[section.key]}`}
       >
         <GripVertical className="size-4" />
       </button>
-      <span className="flex-1 text-sm font-medium text-foreground">
+      <span className="flex-1 font-semibold">
         {SECTION_LABELS[section.key]}
       </span>
-      <label className="flex items-center gap-2 text-sm text-muted-foreground">
+      <label className="flex min-h-10 items-center gap-2">
         <input
           type="checkbox"
-          className="size-4 accent-primary"
+          aria-label={`Show ${SECTION_LABELS[section.key]}`}
+          className="size-4 shrink-0 accent-primary"
           checked={section.visible}
           onChange={() => onToggle(section.key)}
         />
-        Visible
+        Show
       </label>
     </div>
   );
@@ -234,7 +238,12 @@ export function ResumeBuilder({
   const [isPreviewing, setIsPreviewing] = useState(false);
   const [previewError, setPreviewError] = useState<string | null>(null);
 
-  const sensors = useSensors(useSensor(PointerSensor));
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    }),
+  );
 
   const configPayload = useMemo(
     () => ({
@@ -365,32 +374,37 @@ export function ResumeBuilder({
   }
 
   return (
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(360px,0.9fr)] lg:items-start">
-      <form action={saveResumeConfig} className="space-y-6">
+    <div
+      data-wide
+      className="grid grid-cols-1 gap-10 xl:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] xl:items-start"
+    >
+      <form action={saveResumeConfig}>
         <input type="hidden" name="config" value={JSON.stringify(configPayload)} />
 
-        <Card className="p-5 space-y-3">
-          <p className="text-sm font-medium text-foreground">Resume summary</p>
+        <Section stacked title="Summary" id="resume-summary">
+          <div className="space-y-4">
           <textarea
-            rows={4}
+            aria-labelledby="resume-summary"
+            rows={5}
             value={summary}
             onChange={(e) => setSummary(e.target.value)}
             className={inputClass}
           />
-        </Card>
+          </div>
+        </Section>
 
-        <Card className="p-5 space-y-3">
-          <p className="text-sm font-medium text-foreground">Header fields</p>
+        <Section stacked title="Contact line">
+          <div className="space-y-4">
           <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
             {(Object.keys(HEADER_FIELD_LABELS) as ResumeHeaderField[]).map(
               (field) => (
                 <label
                   key={field}
-                  className="flex items-center gap-2 text-sm text-foreground"
+                  className="flex min-h-9 items-start gap-3 py-1"
                 >
                   <input
                     type="checkbox"
-                    className="size-4 accent-primary"
+                    className="mt-1 size-4 shrink-0 accent-primary"
                     checked={headerFields[field]}
                     onChange={() => toggleHeaderField(field)}
                   />
@@ -399,10 +413,11 @@ export function ResumeBuilder({
               ),
             )}
           </div>
-        </Card>
+          </div>
+        </Section>
 
-        <Card className="p-5 space-y-3">
-          <p className="text-sm font-medium text-foreground">Sections</p>
+        <Section stacked title="Order of parts">
+          <div className="space-y-4">
           <DndContext
             id={sectionsDndId}
             sensors={sensors}
@@ -413,7 +428,7 @@ export function ResumeBuilder({
               items={sections.map((s) => s.key)}
               strategy={verticalListSortingStrategy}
             >
-              <div className="space-y-2">
+              <div className="border-b border-outline-variant">
                 {sections.map((section) => (
                   <SortableSectionRow
                     key={section.key}
@@ -424,21 +439,22 @@ export function ResumeBuilder({
               </div>
             </SortableContext>
           </DndContext>
-        </Card>
+          </div>
+        </Section>
 
-        <Card className="p-5 space-y-3">
-          <p className="text-sm font-medium text-foreground">Experience</p>
+        <Section stacked title="Experience">
+          <div className="space-y-4">
           {experienceGroups.map((group) => (
             <div key={group.id} className="space-y-1.5">
-              <p className="text-xs font-semibold uppercase text-muted-foreground">
+              <p className="font-semibold">
                 {group.label}
               </p>
               {group.items.map((item) => (
                 <div key={item.id} className="space-y-1">
-                  <label className="flex items-center gap-2 text-sm text-foreground">
+                  <label className="flex min-h-9 items-start gap-3 py-1">
                     <input
                       type="checkbox"
-                      className="size-4 accent-primary"
+                      className="mt-1 size-4 shrink-0 accent-primary"
                       checked={experienceIds.has(item.id)}
                       onChange={() =>
                         toggleSet(experienceIds, item.id, setExperienceIds)
@@ -456,42 +472,44 @@ export function ResumeBuilder({
               ))}
             </div>
           ))}
-        </Card>
+          </div>
+        </Section>
 
-        <Card className="p-5 space-y-3">
-          <p className="text-sm font-medium text-foreground">Education</p>
+        <Section stacked title="Education">
+          <div className="space-y-4">
           {education.map((item) => (
             <label
               key={item.id}
-              className="flex items-center gap-2 text-sm text-foreground"
+              className="flex min-h-9 items-start gap-3 py-1"
             >
               <input
                 type="checkbox"
-                className="size-4 accent-primary"
+                className="mt-1 size-4 shrink-0 accent-primary"
                 checked={educationIds.has(item.id)}
                 onChange={() => toggleSet(educationIds, item.id, setEducationIds)}
               />
               {educationLabel(item)}
             </label>
           ))}
-        </Card>
+          </div>
+        </Section>
 
-        <Card className="p-5 space-y-3">
-          <p className="text-sm font-medium text-foreground">Skills</p>
+        <Section stacked title="Skills">
+          <div className="space-y-4">
           {skillGroups.map((group) => (
             <div key={group.id} className="space-y-1.5">
-              <p className="text-xs font-semibold uppercase text-muted-foreground">
+              <p className="font-semibold">
                 {group.label}
               </p>
               <div className="flex flex-wrap gap-x-4 gap-y-1.5">
                 {group.items.map((item) => (
                   <label
                     key={item.id}
-                    className="flex items-center gap-2 text-sm text-foreground"
+                    className="flex min-h-9 items-start gap-3 py-1"
                   >
                     <input
                       type="checkbox"
-                      className="size-4 accent-primary"
+                      className="mt-1 size-4 shrink-0 accent-primary"
                       checked={skillIds.has(item.id)}
                       onChange={() => toggleSet(skillIds, item.id, setSkillIds)}
                     />
@@ -501,16 +519,17 @@ export function ResumeBuilder({
               </div>
             </div>
           ))}
-        </Card>
+          </div>
+        </Section>
 
-        <Card className="p-5 space-y-3">
-          <p className="text-sm font-medium text-foreground">Projects</p>
+        <Section stacked title="Projects">
+          <div className="space-y-4">
           {projects.map((project) => (
             <div key={project.id} className="space-y-1">
-              <label className="flex items-center gap-2 text-sm text-foreground">
+              <label className="flex min-h-9 items-start gap-3 py-1">
                 <input
                   type="checkbox"
-                  className="size-4 accent-primary"
+                  className="mt-1 size-4 shrink-0 accent-primary"
                   checked={projectIds.has(project.id)}
                   onChange={() => toggleSet(projectIds, project.id, setProjectIds)}
                 />
@@ -524,37 +543,45 @@ export function ResumeBuilder({
               />
             </div>
           ))}
-        </Card>
+          </div>
+        </Section>
 
-        <SubmitButton label="Save settings" />
+        <SaveBar label="Save resume" />
       </form>
 
-      <div className="lg:sticky lg:top-20 space-y-3">
-        <button
-          type="button"
-          onClick={handlePreview}
-          disabled={isPreviewing}
-          className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-3.5 py-2.5 text-sm font-medium text-foreground shadow-sm transition-colors hover:bg-muted disabled:opacity-50"
-        >
-          {isPreviewing ? (
-            <RefreshCw className="size-4 animate-spin" />
-          ) : (
-            <Eye className="size-4" />
-          )}
-          {isPreviewing ? "Rendering..." : "Preview"}
-        </button>
+      <div className="space-y-4 border-t-2 border-foreground pt-7 xl:sticky xl:top-6">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-xl font-bold">Preview</h2>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={handlePreview}
+            disabled={isPreviewing}
+          >
+            {isPreviewing
+              ? "Building"
+              : previewUrl
+                ? "Update preview"
+                : "Show preview"}
+          </Button>
+        </div>
         {previewError && (
-          <p className="text-sm text-destructive">{previewError}</p>
+          <p role="alert" className="font-medium text-destructive">
+            {previewError}. Your choices are still here, so try again.
+          </p>
         )}
-        <Card className="h-[70vh] overflow-hidden">
-          {previewUrl ? (
-            <iframe src={previewUrl} className="h-full w-full" title="Resume preview" />
-          ) : (
-            <div className="flex h-full items-center justify-center p-6 text-center text-sm text-muted-foreground">
-              Click Preview to render the resume with your current selections.
-            </div>
-          )}
-        </Card>
+        {previewUrl ? (
+          <iframe
+            src={`${previewUrl}#view=FitH&navpanes=0`}
+            className="site-shot h-[80dvh] w-full xl:h-[calc(100dvh-8.5rem)]"
+            title="Resume preview"
+          />
+        ) : (
+          <p className="max-w-[45ch] text-muted-foreground">
+            See the PDF with your current choices before saving. Nothing changes
+            for visitors until you save.
+          </p>
+        )}
       </div>
     </div>
   );

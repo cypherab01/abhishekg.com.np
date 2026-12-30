@@ -10,7 +10,7 @@ export function Footer({ profile }: { profile: Profile }) {
 
   return (
     <footer id="footer">
-      <div className="gfs-container flex flex-wrap items-center justify-between gap-x-10 gap-y-4 py-8">
+      <div className="site-container flex flex-wrap items-center justify-between gap-x-10 gap-y-4 py-8">
         <p className="text-sm text-muted-foreground">
           © {new Date().getFullYear()} {profile.name}
           {profile.location && `, ${profile.location}`}

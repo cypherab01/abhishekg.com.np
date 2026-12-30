@@ -13,29 +13,29 @@ export function LoginForm() {
   return (
     <form action={formAction} className="space-y-5">
       <div className="space-y-2">
-        <label htmlFor="password" className="text-sm font-medium text-foreground">
+        <label htmlFor="password" className="block font-semibold">
           Password
         </label>
         <input
           id="password"
           name="password"
           type="password"
+          autoComplete="current-password"
           autoFocus
           required
           aria-invalid={state.error ? true : undefined}
           aria-describedby={state.error ? "login-error" : undefined}
           className={inputClass}
-          placeholder="••••••••"
         />
       </div>
-      <p aria-live="polite" className="min-h-5">
+      <p aria-live="polite" className="min-h-6">
         {state.error && (
-          <span id="login-error" className="text-sm text-destructive">
+          <span id="login-error" className="font-semibold text-destructive">
             {state.error}
           </span>
         )}
       </p>
-      <Button type="submit" disabled={pending} className="w-full">
+      <Button type="submit" disabled={pending} size="lg">
         {pending ? "Signing in" : "Sign in"}
       </Button>
     </form>

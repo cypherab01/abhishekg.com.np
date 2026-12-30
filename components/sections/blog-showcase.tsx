@@ -181,7 +181,7 @@ function RankedPost({
         </h3>
         <PostStats post={post} metric={metric} className="mt-2" />
       </div>
-      <div className="relative hidden size-20 shrink-0 overflow-hidden rounded bg-surface-sunken sm:block">
+      <div className="relative hidden size-20 shrink-0 overflow-hidden rounded-control bg-surface-sunken sm:block">
         <Cover post={post} sizes="80px" />
       </div>
     </a>
@@ -265,7 +265,7 @@ function PostStats({
       </span>
       <span className={stat(metric === "likes")}>
         <Heart
-          className={cn("size-4", metric === "likes" && "fill-current text-[var(--gfs-danger)]")}
+          className={cn("size-4", metric === "likes" && "fill-current text-[var(--site-danger)]")}
           aria-hidden
         />
         {numberFormat.format(post.likes)}

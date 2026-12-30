@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { LayoutDashboard } from "lucide-react";
 import { LoginForm } from "./login-form";
 
 export const metadata: Metadata = {
@@ -9,15 +8,10 @@ export const metadata: Metadata = {
 
 export default function LoginPage() {
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-center px-6">
-      <div className="surface-container w-full max-w-sm rounded-3xl border border-outline-variant p-8">
-        <span className="flex size-12 items-center justify-center rounded-full bg-accent text-accent-foreground">
-          <LayoutDashboard className="size-6" aria-hidden />
-        </span>
-        <h1 className="mt-6 text-2xl leading-8">Welcome back</h1>
-        <p className="mt-2 mb-8 text-sm text-muted-foreground">
-          Enter your password to manage site content.
-        </p>
+    <main className="site-field flex min-h-dvh flex-col justify-center px-5 py-12 md:px-[12vw]">
+      <div className="w-full max-w-md">
+        <h1 className="site-display text-section">Content manager</h1>
+        <p className="mt-3 mb-8">Sign in to edit what the site shows.</p>
         <LoginForm />
       </div>
     </main>

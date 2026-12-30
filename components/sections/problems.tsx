@@ -16,9 +16,9 @@ export function ProblemsSection({ projects }: { projects: Project[] }) {
     <section
       id="problems"
       aria-labelledby="problems-heading"
-      className="gfs-section"
+      className="site-section"
     >
-      <div className="gfs-container">
+      <div className="site-container">
         <h2 id="problems-heading" className="site-display text-section">
           Problems I’ve solved
         </h2>

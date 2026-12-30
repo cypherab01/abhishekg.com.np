@@ -4,42 +4,38 @@ import { useState } from "react";
 import Image from "next/image";
 import {
   X,
-  ExternalLink,
   UploadCloud,
   ArrowLeft,
   ArrowRight,
-  Star,
 } from "lucide-react";
 import { toast } from "sonner";
 import { UploadDropzone } from "@/lib/uploadthing";
 import { cn } from "@/lib/utils";
+import { Tag, iconButtonClass } from "./ui";
 
 /**
- * UploadThing ships its own Tailwind v3 build, so its default classes are not
- * generated here — and its default button carries `text-white`, which vanishes
- * against a light surface. Every slot therefore states its own token colours,
- * marked important so a stale default can't win the cascade.
+ * UploadThing ships its own Tailwind v3 build, so every slot states its own
+ * token colors, marked important so a stale default can't win the cascade.
  */
 const dropzoneAppearance = {
   container:
-    "!rounded-2xl !border !border-dashed !border-border !bg-surface-sunken !px-4 !py-8 !text-center !transition-colors hover:!border-primary/60 hover:!bg-primary/5 data-[state=uploading]:!border-primary/60",
-  label:
-    "!mt-3 !w-full !justify-center !text-sm !font-medium !text-foreground hover:!text-primary",
-  allowedContent: "!text-xs !text-muted-foreground",
+    "!m-0 !rounded-control !border-2 !border-dashed !border-border !bg-transparent !px-4 !py-6 !text-center hover:!border-foreground",
+  label: "!mt-2 !w-full !justify-center !text-base !font-semibold !text-foreground",
+  allowedContent: "!text-sm !text-muted-foreground",
   button:
-    "!mt-4 !inline-flex !h-9 !items-center !rounded-full !border !border-border !bg-background !px-4 !text-sm !font-medium !text-foreground !shadow-sm !transition-colors hover:!bg-muted after:!bg-primary/20",
+    "!mt-3 !inline-flex !h-11 !w-auto !items-center !rounded-control !border-2 !border-solid !border-foreground !bg-transparent !px-4 !text-base !font-semibold !text-foreground !ring-0 hover:!bg-surface-sunken after:!bg-surface-sunken",
 } as const;
 
 function dropzoneContent(isUploading: boolean, multiple: boolean) {
   return {
-    uploadIcon: <UploadCloud className="mx-auto size-10 text-primary" />,
+    uploadIcon: <UploadCloud className="mx-auto size-7 text-muted-foreground" />,
     label: isUploading
-      ? "Uploading…"
+      ? "Uploading"
       : multiple
-        ? "Drag and drop, or browse — multiple files allowed"
-        : "Drag and drop or browse",
+        ? "Drop images here"
+        : "Drop an image here",
     button: isUploading
-      ? "Uploading…"
+      ? "Uploading"
       : multiple
         ? "Choose images"
         : "Choose image",
@@ -75,18 +71,18 @@ export function UploadField({
 
   return (
     <div className="space-y-2">
-      <label className="text-sm font-medium text-foreground">{label}</label>
+      <p className="font-semibold">{label}</p>
       <input type="hidden" name={name} value={url} />
 
-      <div className="space-y-3 rounded-2xl border border-border bg-card p-3 shadow-sm">
+      <div className="space-y-4">
         {url && (
-          <div className="flex items-center gap-3 rounded-xl border border-border/70 bg-background p-3">
+          <div className="flex items-center gap-4">
             <div
               className={cn(
-                "relative shrink-0 overflow-hidden bg-muted ring-1 ring-border",
+                "relative shrink-0 overflow-hidden bg-surface-sunken",
                 preview === "circle"
                   ? "size-16 rounded-full"
-                  : "h-16 w-24 rounded-lg",
+                  : "h-16 w-24 rounded-picture",
               )}
             >
               <Image
@@ -100,18 +96,15 @@ export function UploadField({
               href={url}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex-1 truncate text-sm text-muted-foreground hover:text-foreground"
+              className="min-w-0 flex-1 truncate underline underline-offset-4"
             >
-              <span className="inline-flex items-center gap-1">
-                <ExternalLink className="size-3" />
-                {url.split("/").pop()}
-              </span>
+              Open the current image
             </a>
             <button
               type="button"
               onClick={() => setUrl("")}
-              className="rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
-              aria-label="Remove"
+              className={iconButtonClass}
+              aria-label={`Remove ${label}`}
               disabled={isUploading}
             >
               <X className="size-4" />
@@ -140,7 +133,7 @@ export function UploadField({
           disabled={isUploading}
         />
       </div>
-      {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
+      {hint && <p className="max-w-[60ch] text-sm text-muted-foreground">{hint}</p>}
     </div>
   );
 }
@@ -186,39 +179,38 @@ export function MultiUploadField({
 
   return (
     <div className="space-y-2">
-      <label className="text-sm font-medium text-foreground">{label}</label>
+      <p className="font-semibold">{label}</p>
       <input type="hidden" name={name} value={JSON.stringify(urls)} />
 
-      <div className="space-y-3 rounded-2xl border border-border bg-card p-3 shadow-sm">
+      <div className="space-y-4">
         {urls.length > 0 && (
-          <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {urls.map((url, i) => (
               <li
                 key={url}
-                className="overflow-hidden rounded-xl border border-border/70 bg-background"
+                className="min-w-0"
               >
-                <div className="relative aspect-4/3 w-full bg-muted">
+                <div className="site-shot relative aspect-[15/8] w-full overflow-hidden">
                   <Image
                     src={url}
                     alt={`${label} ${i + 1}`}
                     fill
-                    sizes="200px"
-                    className="object-cover"
+                    sizes="(min-width: 640px) 320px, 100vw"
+                    className="object-cover object-top"
                   />
                   {i === 0 && (
-                    <span className="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 text-xs font-medium text-primary-foreground">
-                      <Star className="size-3" aria-hidden />
-                      Cover
+                    <span className="absolute left-2 top-2">
+                      <Tag>Cover</Tag>
                     </span>
                   )}
                 </div>
-                <div className="flex items-center justify-between gap-1 p-1.5">
+                <div className="flex items-center flex-wrap justify-between gap-1 pt-1">
                   <div className="flex items-center gap-0.5">
                     <button
                       type="button"
                       onClick={() => move(i, i - 1)}
                       disabled={i === 0 || isUploading}
-                      className="rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-40"
+                      className={iconButtonClass}
                       aria-label={`Move ${label} ${i + 1} earlier`}
                     >
                       <ArrowLeft className="size-4" />
@@ -227,7 +219,7 @@ export function MultiUploadField({
                       type="button"
                       onClick={() => move(i, i + 1)}
                       disabled={i === urls.length - 1 || isUploading}
-                      className="rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground disabled:opacity-40"
+                      className={iconButtonClass}
                       aria-label={`Move ${label} ${i + 1} later`}
                     >
                       <ArrowRight className="size-4" />
@@ -237,7 +229,7 @@ export function MultiUploadField({
                         type="button"
                         onClick={() => move(i, 0)}
                         disabled={isUploading}
-                        className="rounded-md px-1.5 py-1 text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground"
+                        className="min-h-10 rounded-control px-2 text-sm font-semibold hover:bg-surface-sunken"
                       >
                         Make cover
                       </button>
@@ -249,7 +241,7 @@ export function MultiUploadField({
                       setUrls((current) => current.filter((u) => u !== url))
                     }
                     disabled={isUploading}
-                    className="rounded-md p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+                    className={iconButtonClass}
                     aria-label={`Remove ${label} ${i + 1}`}
                   >
                     <X className="size-4" />
@@ -292,7 +284,7 @@ export function MultiUploadField({
           disabled={isUploading}
         />
       </div>
-      {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
+      {hint && <p className="max-w-[60ch] text-sm text-muted-foreground">{hint}</p>}
     </div>
   );
 }

@@ -1,6 +1,6 @@
-# Design: abhishekg.com.np (public site)
+# Design: abhishekg.com.np
 
-Read before changing the public pages. Admin (`.admin-scope`) has its own look and is not covered here.
+Read before changing any page. The public site and the dashboard share one set of tokens; the dashboard has its own section below.
 
 ## Who and what
 - Person: someone hiring or commissioning a developer, comparing several portfolios in open tabs.
@@ -15,13 +15,13 @@ Read before changing the public pages. Admin (`.admin-scope`) has its own look a
 - Memorable thing: the marigold ground holding one large statement. Marigold (sayapatri) garlands mark openings and finished things in Nepal. Color only, no drawn flowers.
 - It is: direct, warm, factual. It is not: corporate, decorated, slogan-led.
 - Rejected: one large city website screenshot (made him look like "the website person"); a plain text index of projects (shows nothing of the work); a government notice board look (costume); product screenshots on the first view (pushed the problems section down and repeated the projects list).
-- Gives up: the Google look, tinted bands, scroll effects.
+- Gives up: tinted bands, scroll effects.
 
 ## Tokens
-Source of truth: `.site` and `.site-field` in `app/globals.css`.
+Source of truth: `:root`, `.dark` and `.site-field` in `app/globals.css`.
 - Type: Google Sans Flex, already in the project. Headlines at 78% width, weight 700; text at normal width, `max-w-[54ch]` (about 70 real characters in this font).
-- Color: white ground, blue-black ink, marigold. Actions are ink. Full ink is for headings, names and actions; reading text uses the second level. Marigold is a ground, never text, a link or a state.
-- `.site-field` holds the marigold: first screen and contact only. It keeps dark ink in both themes.
+- Color: white ground, blue-black ink, marigold. Actions are ink. Full ink is for headings, names and actions; reading text uses the second level. Marigold is a ground, never text or a link.
+- `.site-field` holds the marigold: first screen and contact on the site, new messages and sign-in in the dashboard. It keeps dark ink in both themes.
 - Shape: 4px controls, 6px screenshots. No cards and no shadows.
 - Motion: none beyond hover color.
 - Theme: light and dark, following the system.
@@ -38,6 +38,16 @@ Source of truth: `.site` and `.site-field` in `app/globals.css`.
 - Never describe how the city's systems are secured, logged or administered. Results for the public are fine.
 - Do not state the total number of projects.
 - A project name is stored as "Name: description" and split at the colon.
+
+## Dashboard (`app/admin`)
+- Person: the owner alone, now and then. Main job: change public text and see that it is live; read and answer messages. Fear: breaking the live site, or not knowing what is public.
+- Overview lists the site's parts in the order visitors meet them, with what each shows now. New messages come first. No statistics tiles.
+- Marigold means "you are here" or "new", always together with a word. Nothing else is marigold.
+- Plain ruled tables and sections, no cards. Body text 16px, helper text 14px, fields 48px tall.
+- Forms: title column on the left (`Section`), sections in the order visitors read them, and a save bar that stays in view (`SaveBar`). In a narrow column use `Section stacked`.
+- Pages are capped at 1160px. One that needs the whole window puts `data-wide` on an element inside it; only the resume page does, for its preview.
+- On a phone: one bar with a Menu button. Table columns fold into the first one.
+- Deleting always asks first and names the item.
 
 ## Open
 - Cover images should be under about 500 KB. The city hall cover is 5 MB and can time out in Next's image optimiser.

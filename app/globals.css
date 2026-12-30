@@ -10,258 +10,127 @@
 @custom-variant dark (&:is(.dark *));
 
 /* ============================================================================
-   Design tokens — google-frontend-skills
-   Marketing register (public site) + Material 3 product register (admin).
-   Build against var(--gfs-*); do not hard-code values.
+   Tokens. One set for the public site and the dashboard; reasons are in
+   DESIGN.md. Both build on these roles, never on raw values.
    ========================================================================= */
 
 :root {
-  /* --- Marketing type scale (fluid) ------------------------------------ */
-  --gfs-text-hero: clamp(2.5rem, 6vw, 4.5rem);
-  --gfs-text-section: clamp(2rem, 4vw, 3rem);
-  --gfs-text-band: clamp(1.75rem, 3vw, 2.5rem);
-  --gfs-text-card: clamp(1.25rem, 2vw, 1.5rem);
-  --gfs-text-lead: clamp(1rem, 1.5vw, 1.25rem);
+  --site-ink: oklch(0.25 0.025 265);
+  --site-marigold: oklch(0.82 0.165 78);
+  /* Ink stays dark on marigold in both themes. */
+  --site-on-marigold: oklch(0.25 0.025 265);
+  --site-on-marigold-soft: oklch(0.32 0.04 60);
 
-  --gfs-track-hero: -0.02em;
-  --gfs-track-heading: -0.015em;
-  --gfs-track-band: -0.01em;
+  --site-surface: #ffffff;
+  --site-surface-tinted: oklch(0.975 0.004 265);
+  --site-surface-sunken: oklch(0.95 0.006 265);
+  --site-text: var(--site-ink);
+  --site-text-soft: oklch(0.44 0.02 265);
+  --site-text-muted: oklch(0.5 0.02 265);
+  --site-outline: oklch(0.6 0.015 265);
+  --site-outline-soft: oklch(0.88 0.008 265);
+  --site-action: var(--site-ink);
+  --site-on-action: #ffffff;
+  --site-danger: oklch(0.5 0.19 27);
+  --site-danger-ground: oklch(0.95 0.025 27);
+  --site-on-danger-ground: oklch(0.4 0.15 27);
+  --site-success-ground: oklch(0.95 0.04 155);
+  --site-on-success-ground: oklch(0.38 0.09 155);
 
-  /* --- Google palette --------------------------------------------------- */
-  --gfs-grey-50: #f8f9fa;
-  --gfs-grey-100: #f1f3f4;
-  --gfs-grey-200: #e8eaed;
-  --gfs-grey-300: #dadce0;
-  --gfs-grey-400: #bdc1c6;
-  --gfs-grey-500: #9aa0a6;
-  --gfs-grey-600: #80868b;
-  --gfs-grey-700: #5f6368;
-  --gfs-grey-800: #3c4043;
-  --gfs-grey-900: #202124;
+  --site-text-hero: clamp(2.5rem, 1.4rem + 4.6vw, 5.25rem);
+  --site-text-section: clamp(1.875rem, 1.4rem + 1.8vw, 3rem);
+  --site-text-band: clamp(1.5rem, 1.3rem + 0.8vw, 1.875rem);
+  --site-text-card: 1.25rem;
+  --site-text-lead: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
 
-  --gfs-blue-50: #e8f0fe;
-  --gfs-blue-100: #d2e3fc;
-  --gfs-blue-300: #8ab4f8;
-  --gfs-blue-600: #1a73e8;
-  --gfs-blue-700: #1967d2;
-  --gfs-blue-900: #174ea6;
+  --site-content-max: 1200px;
+  --site-gutter: 20px;
+  --site-section-y: 64px;
+  --site-nav-height: 64px;
 
-  --gfs-red-50: #fce8e6;
-  --gfs-red-600: #d93025;
-  --gfs-red-900: #a50e0e;
-  --gfs-green-50: #e6f4ea;
-  --gfs-green-600: #1e8e3e;
-  --gfs-green-800: #0d652d;
-  --gfs-yellow-50: #fef7e0;
-  --gfs-yellow-700: #f29900;
+  --site-radius-control: 4px;
+  --site-radius-picture: 6px;
 
-  /* Product tints — barely-coloured whites for alternating bands. */
-  --gfs-tint-1: #eef1f6; /* moonstone */
-  --gfs-tint-2: #eef3f0; /* jade-grey */
-  --gfs-tint-3: #f6f1ec; /* sand */
-
-  /* --- Semantic roles (light) ------------------------------------------ */
-  --gfs-surface: #ffffff;
-  --gfs-surface-tinted: var(--gfs-grey-50);
-  --gfs-surface-sunken: var(--gfs-grey-100);
-  --gfs-surface-inverse: var(--gfs-grey-900);
-  --gfs-on-surface: var(--gfs-grey-900);
-  --gfs-on-surface-variant: var(--gfs-grey-700);
-  --gfs-on-surface-muted: var(--gfs-grey-600);
-  --gfs-outline: var(--gfs-grey-300);
-  --gfs-outline-variant: var(--gfs-grey-200);
-  --gfs-accent: var(--gfs-blue-600);
-  /* Blue 600 on white is 4.51:1 — it passes body text with nothing to spare.
-     Small text links use blue 700 (5.37:1); blue 600 stays for filled
-     buttons, where the white-on-blue direction is what matters. */
-  --gfs-accent-text: var(--gfs-blue-700);
-  --gfs-accent-hover: var(--gfs-blue-700);
-  --gfs-accent-pressed: var(--gfs-blue-900);
-  --gfs-accent-container: var(--gfs-blue-50);
-  --gfs-on-accent-container: var(--gfs-blue-900);
-  --gfs-on-accent: #ffffff;
-  --gfs-on-inverse: #ffffff;
-  --gfs-on-inverse-variant: var(--gfs-grey-400);
-  --gfs-danger: var(--gfs-red-600);
-  --gfs-danger-container: var(--gfs-red-50);
-  --gfs-on-danger-container: var(--gfs-red-900);
-  --gfs-success: var(--gfs-green-600);
-  --gfs-success-container: var(--gfs-green-50);
-  --gfs-on-success-container: var(--gfs-green-800);
-
-  /* --- Layout ----------------------------------------------------------- */
-  --gfs-content-max: 1280px;
-  --gfs-prose-max: 68ch;
-  --gfs-gutter: 24px;
-  --gfs-nav-height: 56px;
-
-  /* Section rhythm — coarser than the component scale. Never mix them. */
-  --gfs-section-y: 56px;
-  --gfs-hero-y: 64px;
-
-  /* --- Shape ------------------------------------------------------------ */
-  --gfs-radius-xs: 4px;
-  --gfs-radius-sm: 8px;
-  --gfs-radius-md: 12px;
-  --gfs-radius-lg: 16px;
-  --gfs-radius-xl: 28px;
-  --gfs-radius-2xl: 32px;
-  --gfs-radius-full: 9999px;
-
-  /* --- Elevation (grey-800 based, never black) -------------------------- */
-  --gfs-elev-0: none;
-  --gfs-elev-1: 0 1px 2px rgba(60, 64, 67, 0.3), 0 1px 3px 1px rgba(60, 64, 67, 0.15);
-  --gfs-elev-2: 0 1px 2px rgba(60, 64, 67, 0.3), 0 2px 6px 2px rgba(60, 64, 67, 0.15);
-  --gfs-elev-3: 0 1px 3px rgba(60, 64, 67, 0.3), 0 4px 8px 3px rgba(60, 64, 67, 0.15);
-
-  /* --- Motion ----------------------------------------------------------- */
-  --gfs-ease-standard: cubic-bezier(0.2, 0, 0, 1);
-  --gfs-ease-standard-decelerate: cubic-bezier(0, 0, 0, 1);
-  --gfs-ease-emphasized-decelerate: cubic-bezier(0.05, 0.7, 0.1, 1);
-  --gfs-dur-short3: 150ms;
-  --gfs-dur-short4: 200ms;
-  --gfs-dur-medium2: 300ms;
+  --site-ease: cubic-bezier(0.2, 0, 0, 1);
+  --site-quick: 150ms;
 }
-
-@media (min-width: 600px) {
+@media (min-width: 768px) {
   :root {
-    --gfs-gutter: 48px;
-    --gfs-section-y: 72px;
-    --gfs-hero-y: 80px;
-    --gfs-nav-height: 64px;
-  }
-}
-@media (min-width: 1200px) {
-  :root {
-    --gfs-gutter: 80px;
-    --gfs-section-y: 88px;
-    --gfs-hero-y: 96px;
+    --site-gutter: 40px;
+    --site-section-y: 96px;
   }
 }
 
-/* --- Semantic roles (dark) ---------------------------------------------
-   Google publishes no dark marketing palette; this is the dark-surface
-   treatment from its own dark bands: grey-900 surfaces, blue-300 accent
-   (blue-600 fails contrast on grey-900), grey-400 supporting text.
-   ---------------------------------------------------------------------- */
 .dark {
-  --gfs-surface: #202124;
-  --gfs-surface-tinted: #26272a;
-  --gfs-surface-sunken: #2d2e31;
-  --gfs-surface-inverse: #ffffff;
-  --gfs-on-surface: #e8eaed;
-  --gfs-on-surface-variant: #bdc1c6;
-  --gfs-on-surface-muted: #9aa0a6;
-  --gfs-outline: #3c4043;
-  --gfs-outline-variant: #303134;
-  --gfs-accent: var(--gfs-blue-300);
-  --gfs-accent-text: var(--gfs-blue-300);
-  --gfs-accent-hover: #aecbfa;
-  --gfs-accent-pressed: #d2e3fc;
-  --gfs-accent-container: #1f3b63;
-  --gfs-on-accent-container: #d2e3fc;
-  --gfs-on-accent: #202124;
-  --gfs-on-inverse: #202124;
-  --gfs-on-inverse-variant: #5f6368;
-  --gfs-danger: #f28b82;
-  --gfs-danger-container: #442726;
-  --gfs-on-danger-container: #f6aea9;
-  --gfs-success: #81c995;
-  --gfs-success-container: #24352a;
-  --gfs-on-success-container: #a8dab5;
-
-  --gfs-tint-1: #24262b;
-  --gfs-tint-2: #232823;
-  --gfs-tint-3: #2a2724;
-
-  --gfs-elev-1: 0 1px 2px rgba(0, 0, 0, 0.3), 0 1px 3px 1px rgba(0, 0, 0, 0.15);
-  --gfs-elev-2: 0 1px 2px rgba(0, 0, 0, 0.3), 0 2px 6px 2px rgba(0, 0, 0, 0.15);
-  --gfs-elev-3: 0 1px 3px rgba(0, 0, 0, 0.3), 0 4px 8px 3px rgba(0, 0, 0, 0.15);
+  --site-surface: oklch(0.19 0.015 265);
+  --site-surface-tinted: oklch(0.225 0.016 265);
+  --site-surface-sunken: oklch(0.27 0.018 265);
+  --site-text: oklch(0.93 0.006 265);
+  --site-text-soft: oklch(0.77 0.012 265);
+  --site-text-muted: oklch(0.7 0.012 265);
+  --site-outline: oklch(0.56 0.015 265);
+  --site-outline-soft: oklch(0.34 0.018 265);
+  --site-action: oklch(0.93 0.006 265);
+  --site-on-action: var(--site-ink);
+  --site-danger: oklch(0.74 0.14 27);
+  --site-danger-ground: oklch(0.3 0.06 27);
+  --site-on-danger-ground: oklch(0.86 0.08 27);
+  --site-success-ground: oklch(0.3 0.045 155);
+  --site-on-success-ground: oklch(0.87 0.08 155);
+  --site-marigold: oklch(0.76 0.15 76);
 }
-
-/* ============================================================================
-   Tailwind theme — semantic roles exposed as utilities
-   ========================================================================= */
 
 @theme inline {
-  --color-background: var(--gfs-surface);
-  --color-foreground: var(--gfs-on-surface);
-  --color-muted: var(--gfs-surface-sunken);
-  --color-muted-foreground: var(--gfs-on-surface-variant);
-  --color-subtle-foreground: var(--gfs-on-surface-muted);
-  --color-card: var(--gfs-surface);
-  --color-card-foreground: var(--gfs-on-surface);
-  --color-popover: var(--gfs-surface);
-  --color-popover-foreground: var(--gfs-on-surface);
-  --color-primary: var(--gfs-accent);
-  --color-primary-foreground: var(--gfs-on-accent);
-  --color-link: var(--gfs-accent-text);
-  --color-secondary: var(--gfs-surface-tinted);
-  --color-secondary-foreground: var(--gfs-on-surface);
-  --color-accent: var(--gfs-accent-container);
-  --color-accent-foreground: var(--gfs-on-accent-container);
-  --color-destructive: var(--gfs-danger);
-  --color-destructive-foreground: var(--gfs-on-accent);
-  --color-border: var(--gfs-outline);
-  --color-input: var(--gfs-outline);
-  --color-ring: var(--gfs-accent);
+  --color-background: var(--site-surface);
+  --color-foreground: var(--site-text);
+  --color-muted: var(--site-surface-sunken);
+  --color-muted-foreground: var(--site-text-soft);
+  --color-subtle-foreground: var(--site-text-muted);
+  --color-popover: var(--site-surface);
+  --color-popover-foreground: var(--site-text);
+  --color-primary: var(--site-action);
+  --color-primary-foreground: var(--site-on-action);
+  --color-accent: var(--site-surface-sunken);
+  --color-accent-foreground: var(--site-text);
+  --color-destructive: var(--site-danger);
+  --color-destructive-foreground: var(--site-on-action);
+  --color-border: var(--site-outline);
+  --color-input: var(--site-outline);
+  --color-ring: var(--site-text);
 
-  --color-surface-tinted: var(--gfs-surface-tinted);
-  --color-surface-sunken: var(--gfs-surface-sunken);
-  --color-surface-inverse: var(--gfs-surface-inverse);
-  --color-outline-variant: var(--gfs-outline-variant);
-  --color-tint-1: var(--gfs-tint-1);
-  --color-tint-2: var(--gfs-tint-2);
-  --color-tint-3: var(--gfs-tint-3);
-  --color-success: var(--gfs-success);
-  --color-success-container: var(--gfs-success-container);
-  --color-on-success-container: var(--gfs-on-success-container);
-  --color-danger-container: var(--gfs-danger-container);
-  --color-on-danger-container: var(--gfs-on-danger-container);
+  --color-surface-tinted: var(--site-surface-tinted);
+  --color-surface-sunken: var(--site-surface-sunken);
+  --color-outline-variant: var(--site-outline-soft);
+  --color-marigold: var(--site-marigold);
+  --color-on-marigold: var(--site-on-marigold);
+  --color-on-marigold-soft: var(--site-on-marigold-soft);
+  --color-success-container: var(--site-success-ground);
+  --color-on-success-container: var(--site-on-success-ground);
+  --color-danger-container: var(--site-danger-ground);
+  --color-on-danger-container: var(--site-on-danger-ground);
 
-  --color-sidebar: var(--gfs-surface);
-  --color-sidebar-foreground: var(--gfs-on-surface);
-  --color-sidebar-primary: var(--gfs-accent);
-  --color-sidebar-primary-foreground: var(--gfs-on-accent);
-  --color-sidebar-accent: var(--gfs-accent-container);
-  --color-sidebar-accent-foreground: var(--gfs-on-accent-container);
-  --color-sidebar-border: var(--gfs-outline);
-  --color-sidebar-ring: var(--gfs-accent);
-
-  --font-sans: var(--font-google-sans), "Google Sans Flex", "Google Sans", Roboto,
-    system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --font-sans: var(--font-google-sans), system-ui, -apple-system, "Segoe UI",
+    Arial, sans-serif;
   --font-heading: var(--font-sans);
-  --font-mono: var(--font-google-sans-code), "Roboto Mono", ui-monospace, monospace;
+  --font-mono: var(--font-google-sans-code), ui-monospace, monospace;
 
-  --text-hero: var(--gfs-text-hero);
-  --text-section: var(--gfs-text-section);
-  --text-band: var(--gfs-text-band);
-  /* Not `--text-card`: that makes `text-card` collide with `--color-card`,
-     and the colour namespace wins — headings get painted the card surface. */
-  --text-card-title: var(--gfs-text-card);
-  --text-lead: var(--gfs-text-lead);
+  --text-hero: var(--site-text-hero);
+  --text-section: var(--site-text-section);
+  --text-band: var(--site-text-band);
+  /* Not `--text-card`: that makes `text-card` collide with a color of the same
+     name, and the color namespace wins. */
+  --text-card-title: var(--site-text-card);
+  --text-lead: var(--site-text-lead);
 
-  --radius-xs: var(--gfs-radius-xs);
-  --radius-sm: var(--gfs-radius-sm);
-  --radius-md: var(--gfs-radius-md);
-  --radius-lg: var(--gfs-radius-lg);
-  --radius-xl: var(--gfs-radius-lg);
-  --radius-2xl: var(--gfs-radius-xl);
-  --radius-3xl: var(--gfs-radius-2xl);
-  --radius-4xl: 48px;
+  --radius-control: var(--site-radius-control);
+  --radius-picture: var(--site-radius-picture);
 
-  --shadow-elev-1: var(--gfs-elev-1);
-  --shadow-elev-2: var(--gfs-elev-2);
-  --shadow-elev-3: var(--gfs-elev-3);
-
-  --ease-standard: var(--gfs-ease-standard);
-  --ease-decelerate: var(--gfs-ease-standard-decelerate);
-  --ease-emphasized: var(--gfs-ease-emphasized-decelerate);
+  --ease-standard: var(--site-ease);
 }
 
 /* `--radius` is still read by a handful of shadcn primitives. */
 :root {
-  --radius: var(--gfs-radius-lg);
+  --radius: var(--site-radius-control);
 }
 
 @layer base {
@@ -276,129 +145,86 @@
   html {
     @apply font-sans scroll-smooth;
   }
-  /* Display type is weight 400. This is not a mistake — size does the work. */
   h1,
   h2,
   h3,
   h4 {
-    font-weight: 400;
     text-wrap: balance;
   }
   p {
     text-wrap: pretty;
   }
-  :focus-visible {
-    outline: 2px solid var(--gfs-accent);
-    outline-offset: 2px;
-    border-radius: inherit;
-  }
   /* The nav is sticky, so an anchored section would otherwise come to rest
      underneath it. */
   section[id],
   footer[id] {
-    scroll-margin-top: calc(var(--gfs-nav-height) + 16px);
+    scroll-margin-top: calc(var(--site-nav-height) + 16px);
   }
 }
 
-/* ============================================================================
-   Marketing-register primitives
-   ========================================================================= */
+/* Outside the layers, so no utility on a control can switch it off. */
+:focus-visible {
+  outline: 3px solid var(--site-text);
+  outline-offset: 3px;
+}
 
-.gfs-container {
+.site-container {
   width: 100%;
-  max-width: var(--gfs-content-max);
+  max-width: var(--site-content-max);
   margin-inline: auto;
-  padding-inline: var(--gfs-gutter);
+  padding-inline: var(--site-gutter);
+}
+.site-section {
+  padding-block: var(--site-section-y);
 }
 
-.gfs-section {
-  padding-block: var(--gfs-section-y);
-}
-
-.gfs-hero {
-  padding-block: var(--gfs-hero-y);
-}
-
-/* Skip link — first focusable element in the document. */
+/* Skip link: first focusable element in the document. */
 .skip-link {
   position: fixed;
   left: 16px;
   top: -100px;
   z-index: 100;
-  background: var(--gfs-surface);
-  color: var(--gfs-accent);
+  background: var(--site-action);
+  color: var(--site-on-action);
   padding: 12px 24px;
-  border-radius: var(--gfs-radius-full);
-  font-size: 0.875rem;
-  font-weight: 500;
-  box-shadow: var(--gfs-elev-3);
-  transition: top var(--gfs-dur-short4) var(--gfs-ease-standard);
+  border-radius: var(--site-radius-control);
+  font-weight: 600;
 }
 .skip-link:focus {
   top: 16px;
 }
 
-/* A 32px chip sits under the 44px touch floor; extend its hit area. */
-.chip-hit {
-  position: relative;
-}
-.chip-hit::before {
-  content: "";
-  position: absolute;
-  inset-block: -6px;
-  inset-inline: 0;
-}
-
-/* Material state layer — hover/press feedback that stays correct on any tint. */
-.state-layer {
-  position: relative;
-  isolation: isolate;
-}
-.state-layer::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: currentColor;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity var(--gfs-dur-short3) var(--gfs-ease-standard);
-}
-.state-layer:hover::after {
-  opacity: 0.08;
-}
-.state-layer:active::after {
-  opacity: 0.1;
-}
-
-/* Outlined text field — what Google's own web forms use. Focus is a 2px
-   border made of border + inset shadow so the field never shifts. */
-.gfs-field {
+/* Text field. Focus thickens the border inward, so nothing shifts. */
+.site-input {
   width: 100%;
   min-height: 48px;
-  padding: 12px 16px;
+  padding: 10px 14px;
   font-size: 1rem;
   line-height: 1.5;
-  color: var(--gfs-on-surface);
-  background: var(--gfs-surface);
-  border: 1px solid var(--gfs-outline);
-  border-radius: var(--gfs-radius-sm);
-  outline: none;
-  transition: border-color var(--gfs-dur-short3) var(--gfs-ease-standard),
-    box-shadow var(--gfs-dur-short3) var(--gfs-ease-standard);
+  color: var(--site-text);
+  background: var(--site-surface);
+  border: 1px solid var(--site-outline);
+  border-radius: var(--site-radius-control);
+  transition: border-color var(--site-quick) var(--site-ease);
 }
-.gfs-field::placeholder {
-  color: var(--gfs-on-surface-muted);
+.site-input::placeholder {
+  color: var(--site-text-muted);
 }
-.gfs-field:hover {
-  border-color: var(--gfs-on-surface);
+.site-input:hover {
+  border-color: var(--site-text);
 }
-.gfs-field:focus {
-  border-color: var(--gfs-accent);
-  box-shadow: inset 0 0 0 1px var(--gfs-accent);
+.site-input:focus-visible {
+  border-color: var(--site-text);
+  outline-width: 2px;
+  outline-offset: 0;
 }
-.gfs-field[aria-invalid="true"] {
-  border-color: var(--gfs-danger);
+.site-input[aria-invalid="true"] {
+  border-color: var(--site-danger);
+}
+
+/* Forms end in a sticky save bar; focus must not come to rest behind it. */
+form :is(input, select, textarea, button) {
+  scroll-margin-block: 96px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -408,141 +234,33 @@
 }
 
 /* ============================================================================
-   Admin scope — Material 3 product register, tonal scheme seeded on
-   Google Blue rather than the M3 purple baseline. Denser than the marketing
-   register: 40px controls, 12–16px radii, tonal surfaces instead of shadow.
-   ========================================================================= */
-
-.admin-scope {
-  /* Tonal ramp, lowest to highest: shell → panel → card. */
-  --gfs-surface-container-lowest: #ffffff;
-  --gfs-surface-container-low: #f7f9fc;
-  --gfs-surface-container: #f1f4f9;
-  --gfs-surface-container-high: #eaeef5;
-  --gfs-surface: var(--gfs-surface-container-lowest);
-  --gfs-surface-tinted: var(--gfs-surface-container-low);
-  --gfs-surface-sunken: var(--gfs-surface-container-high);
-  --gfs-on-surface: #1a1c1e;
-  --gfs-on-surface-variant: #43474e;
-  --gfs-on-surface-muted: #73777f;
-  --gfs-outline: #c3c7cf;
-  --gfs-outline-variant: #e1e2ec;
-  --gfs-accent: var(--gfs-blue-600);
-  --gfs-accent-text: var(--gfs-blue-700);
-  --gfs-accent-container: #d7e3ff;
-  --gfs-on-accent-container: #001c3a;
-  background-color: var(--gfs-surface-container);
-}
-
-.dark .admin-scope {
-  --gfs-surface-container-lowest: #121316;
-  --gfs-surface-container-low: #1a1c1e;
-  --gfs-surface-container: #1e2022;
-  --gfs-surface-container-high: #26282b;
-  /* Dark inverts the ramp: a higher surface is lighter, never shadowed. */
-  --gfs-surface: var(--gfs-surface-container-high);
-  --gfs-surface-tinted: var(--gfs-surface-container-low);
-  --gfs-surface-sunken: #2f3134;
-  --gfs-on-surface: #e2e2e5;
-  --gfs-on-surface-variant: #c3c7cf;
-  --gfs-on-surface-muted: #8d9199;
-  --gfs-outline: #3c4043;
-  --gfs-outline-variant: #2c2f31;
-  --gfs-accent: var(--gfs-blue-300);
-  --gfs-accent-text: var(--gfs-blue-300);
-  --gfs-accent-container: #00458f;
-  --gfs-on-accent-container: #d7e3ff;
-  --gfs-on-accent: #002f65;
-  background-color: var(--gfs-surface-container-lowest);
-}
-
-/* The panel the content sits on — one step up from the shell. */
-.admin-scope .surface-container {
-  background-color: var(--gfs-surface-container-lowest);
-}
-.dark .admin-scope .surface-container {
-  background-color: var(--gfs-surface-container);
-}
-
-/* ============================================================================
-   Public site scope. Decisions and reasons live in DESIGN.md.
-   Overrides the shared roles, so admin keeps its own look.
+   Public pages
    ========================================================================= */
 
 .site {
-  --site-ink: oklch(0.25 0.025 265);
-  --site-marigold: oklch(0.82 0.165 78);
-
-  --gfs-surface: #ffffff;
-  --gfs-surface-tinted: oklch(0.975 0.004 265);
-  --gfs-surface-sunken: oklch(0.95 0.006 265);
-  --gfs-on-surface: var(--site-ink);
-  --gfs-on-surface-variant: oklch(0.44 0.02 265);
-  --gfs-on-surface-muted: oklch(0.5 0.02 265);
-  --gfs-outline: oklch(0.6 0.015 265);
-  --gfs-outline-variant: oklch(0.88 0.008 265);
-  --gfs-accent: var(--site-ink);
-  --gfs-accent-text: var(--site-ink);
-  --gfs-on-accent: #ffffff;
-  --gfs-accent-container: var(--gfs-surface-sunken);
-  --gfs-on-accent-container: var(--site-ink);
-
-  --gfs-text-hero: clamp(2.5rem, 1.4rem + 4.6vw, 5.25rem);
-  --gfs-text-section: clamp(1.875rem, 1.4rem + 1.8vw, 3rem);
-  --gfs-text-band: clamp(1.5rem, 1.3rem + 0.8vw, 1.875rem);
-  --gfs-text-card: 1.25rem;
-  --gfs-text-lead: clamp(1.0625rem, 1rem + 0.3vw, 1.25rem);
-
-  --gfs-content-max: 1200px;
-  --gfs-gutter: 20px;
-  --gfs-section-y: 64px;
-  --gfs-radius-sm: 4px;
-
   flex: 1;
   display: flex;
   flex-direction: column;
   min-width: 0;
   overflow-wrap: break-word;
-  background: var(--gfs-surface);
-  color: var(--gfs-on-surface);
-}
-@media (min-width: 768px) {
-  .site {
-    --gfs-gutter: 40px;
-    --gfs-section-y: 96px;
-  }
+  background: var(--site-surface);
+  color: var(--site-text);
 }
 
-.dark .site {
-  --gfs-surface: oklch(0.19 0.015 265);
-  --gfs-surface-tinted: oklch(0.225 0.016 265);
-  --gfs-surface-sunken: oklch(0.27 0.018 265);
-  --gfs-on-surface: oklch(0.93 0.006 265);
-  --gfs-on-surface-variant: oklch(0.77 0.012 265);
-  --gfs-on-surface-muted: oklch(0.7 0.012 265);
-  --gfs-outline: oklch(0.56 0.015 265);
-  --gfs-outline-variant: oklch(0.34 0.018 265);
-  --gfs-accent: oklch(0.93 0.006 265);
-  --gfs-accent-text: oklch(0.93 0.006 265);
-  --gfs-on-accent: var(--site-ink);
-  --gfs-on-accent-container: oklch(0.93 0.006 265);
-  --site-marigold: oklch(0.76 0.15 76);
-}
-
-/* The marigold ground: first screen and contact, nowhere else. It carries dark
-   ink in both themes, so it resets the roles instead of inheriting them. */
-.site .site-field {
-  --gfs-surface: #ffffff;
-  --gfs-on-surface: var(--site-ink);
-  --gfs-on-surface-variant: oklch(0.32 0.04 60);
-  --gfs-on-surface-muted: oklch(0.44 0.02 265);
-  --gfs-outline: oklch(0.42 0.05 60);
-  --gfs-accent: var(--site-ink);
-  --gfs-accent-text: var(--site-ink);
-  --gfs-on-accent: #ffffff;
-  --gfs-danger: oklch(0.4 0.16 27);
+/* The marigold ground: first screen and contact on the site, new messages in
+   the dashboard. It carries dark ink in both themes, so it resets the roles
+   instead of inheriting them. */
+.site-field {
+  --site-surface: #ffffff;
+  --site-text: var(--site-on-marigold);
+  --site-text-soft: var(--site-on-marigold-soft);
+  --site-text-muted: oklch(0.44 0.02 265);
+  --site-outline: oklch(0.42 0.05 60);
+  --site-action: var(--site-on-marigold);
+  --site-on-action: #ffffff;
+  --site-danger: oklch(0.4 0.16 27);
   background: var(--site-marigold);
-  color: var(--site-ink);
+  color: var(--site-text);
 }
 
 @layer components {
@@ -559,19 +277,19 @@
     justify-content: center;
     gap: 8px;
     padding: 10px clamp(14px, 4vw, 22px);
-    border: 2px solid var(--gfs-accent);
-    border-radius: 4px;
+    border: 2px solid var(--site-action);
+    border-radius: var(--site-radius-control);
     font-weight: 600;
-    transition: background-color var(--gfs-dur-short3) var(--gfs-ease-standard),
-      color var(--gfs-dur-short3) var(--gfs-ease-standard);
+    transition: background-color var(--site-quick) var(--site-ease),
+      color var(--site-quick) var(--site-ease);
   }
   .site-btn-solid,
   .site-btn-outline:hover {
-    background: var(--gfs-accent);
-    color: var(--gfs-on-accent);
+    background: var(--site-action);
+    color: var(--site-on-action);
   }
   .site-btn-solid:hover {
-    background: color-mix(in oklab, var(--gfs-accent) 84%, var(--gfs-on-accent));
+    background: color-mix(in oklab, var(--site-action) 84%, var(--site-on-action));
   }
   .site-btn:disabled {
     opacity: 0.65;
@@ -588,13 +306,8 @@
   }
   /* Keeps white screenshots from dissolving into a white page. */
   .site-shot {
-    outline: 1px solid color-mix(in oklab, var(--gfs-on-surface) 18%, transparent);
-    border-radius: 6px;
-    background: var(--gfs-surface-sunken);
+    outline: 1px solid color-mix(in oklab, var(--site-text) 18%, transparent);
+    border-radius: var(--site-radius-picture);
+    background: var(--site-surface-sunken);
   }
-}
-
-.site :focus-visible {
-  outline: 3px solid var(--gfs-on-surface);
-  outline-offset: 3px;
 }

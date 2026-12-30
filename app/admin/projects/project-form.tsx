@@ -1,10 +1,10 @@
-import { inputClass } from "../_components/ui";
 import type { Project } from "@/db/schema";
 import { getProjectCategoryList, getProjects } from "@/db/queries";
 import { saveProject } from "../actions";
-import { Field, TextArea, Checkbox } from "../_components/fields";
+import { Checkbox, Field, Select, TextArea } from "../_components/fields";
 import { MultiUploadField } from "../_components/upload-field";
-import { SubmitButton } from "../_components/submit-button";
+import { SaveBar } from "../_components/submit-button";
+import { Section } from "../_components/ui";
 
 export async function ProjectForm({ project }: { project?: Project }) {
   const categories = await getProjectCategoryList();
@@ -19,107 +19,117 @@ export async function ProjectForm({ project }: { project?: Project }) {
     : (await getProjects()).length + 1;
 
   return (
-    <form action={saveProject} className="space-y-5">
+    <form action={saveProject}>
       {project && <input type="hidden" name="id" value={project.id} />}
 
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-        <Field label="Name" name="name" defaultValue={project?.name} required />
-        <Field
-          label="Slug"
-          name="slug"
-          defaultValue={project?.slug}
-          hint="Leave blank to auto-generate from name."
+      <Section title="What visitors read">
+        <div className="space-y-6">
+          <Field
+            label="Name"
+            name="name"
+            defaultValue={project?.name}
+            required
+            hint="Write it as “Name: short description”. The part before the colon is the title."
+          />
+          <TextArea
+            label="Summary"
+            name="summary"
+            defaultValue={project?.summary}
+            rows={3}
+            hint="One or two sentences, shown in project lists and at the top of the project page."
+          />
+          <TextArea
+            label="What you did"
+            name="description"
+            defaultValue={project?.description.join("\n")}
+            rows={8}
+            hint="One point per line. Also used on the resume."
+          />
+        </div>
+      </Section>
+
+      <Section
+        title="Where it shows"
+        hint="A hidden project stays here and nowhere else."
+      >
+        <Checkbox
+          label="Public"
+          name="isActive"
+          defaultChecked={project?.isActive}
         />
-        <div className="space-y-1.5">
-          <label htmlFor="category" className="text-sm font-medium text-foreground">
-            Category
-          </label>
-          <select
-            id="category"
-            name="category"
-            defaultValue={defaultCategory}
-            className={inputClass}
-          >
+        <Checkbox
+          label="On the homepage"
+          name="featured"
+          defaultChecked={project?.featured}
+        />
+        <div className="mt-5 grid grid-cols-1 gap-6 sm:grid-cols-2">
+          <Select label="Category" name="category" defaultValue={defaultCategory}>
             {categories.map((category) => (
               <option key={category.id} value={category.name}>
                 {category.name}
               </option>
             ))}
-          </select>
-          <p className="text-xs text-muted-foreground">
-            Choose a project category from the dropdown.
-          </p>
+          </Select>
+          <Field
+            label="Status"
+            name="status"
+            defaultValue={project?.status}
+            hint="Visitors see this word for word, for example “Live”."
+          />
         </div>
-        <Field
-          label="Status"
-          name="status"
-          defaultValue={project?.status}
-          placeholder="Active"
-        />
-        <Field
-          label="Website URL"
-          name="website"
-          defaultValue={project?.website}
-        />
-        <Field
-          label="Play Store URL"
-          name="playStore"
-          defaultValue={project?.playStore}
-        />
-        <Field
-          label="GitHub URL"
-          name="github"
-          defaultValue={project?.github}
-        />
-        <Field
-          label="Sort order"
-          name="sortOrder"
-          type="number"
-          defaultValue={defaultSortOrder}
-        />
-      </div>
+      </Section>
 
-      <Field
-        label="Technologies"
-        name="technologies"
-        defaultValue={project?.technologies.join(", ")}
-        hint="Comma-separated."
-      />
-      <TextArea
-        label="Summary"
-        name="summary"
-        defaultValue={project?.summary}
-        rows={3}
-        hint="One or two sentences. Shown on the project card and under the title on the detail page."
-      />
-      <TextArea
-        label="Description"
-        name="description"
-        defaultValue={project?.description.join("\n")}
-        rows={6}
-        hint="One bullet point per line."
-      />
+      <Section title="Images" hint="The first image is the cover.">
+        <MultiUploadField
+          label="Images"
+          name="images"
+          endpoint="imageUploader"
+          defaultUrls={project?.images}
+          hint="Wide screenshots under 500 KB load best."
+        />
+      </Section>
 
-      <MultiUploadField
-        label="Images"
-        name="images"
-        endpoint="imageUploader"
-        defaultUrls={project?.images}
-        hint="First image is the cover. Reorder with the arrows; images show on the project detail page, not the cards."
-      />
+      <Section title="Links" hint="Leave empty what does not exist.">
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+          <Field label="Website" name="website" defaultValue={project?.website} />
+          <Field label="GitHub" name="github" defaultValue={project?.github} />
+          <Field
+            label="Play Store"
+            name="playStore"
+            defaultValue={project?.playStore}
+          />
+        </div>
+      </Section>
 
-      <Checkbox
-        label="Active (show on the website)"
-        name="isActive"
-        defaultChecked={project?.isActive}
-      />
-      <Checkbox
-        label="Feature on home page"
-        name="featured"
-        defaultChecked={project?.featured}
-      />
+      <Section title="Details">
+        <div className="space-y-6">
+          <Field
+            label="Technologies"
+            name="technologies"
+            defaultValue={project?.technologies.join(", ")}
+            hint="Separate with commas. Shown on the resume only."
+          />
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-[minmax(0,1fr)_9rem]">
+            <Field
+              label="Page address"
+              name="slug"
+              defaultValue={project?.slug}
+              hint="Leave empty to make it from the name. Changing it breaks links people already have."
+            />
+            <Field
+              label="Position"
+              name="sortOrder"
+              type="number"
+              defaultValue={defaultSortOrder}
+            />
+          </div>
+        </div>
+      </Section>
 
-      <SubmitButton label={project ? "Update" : "Create"} />
+      <SaveBar
+        label={project ? "Save project" : "Add project"}
+        viewHref={project?.isActive ? `/projects/${project.slug}` : undefined}
+      />
     </form>
   );
 }

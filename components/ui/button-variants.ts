@@ -1,41 +1,25 @@
 import { cva, type VariantProps } from "class-variance-authority"
 
 /**
- * Every button is a pill. Emphasis descends filled → tonal → outlined → text;
- * use one filled button per section, or the hierarchy stops meaning anything.
- * Hover on filled adds a faint shadow and never lifts the button.
+ * One solid button per screen part; everything beside it is outlined or plain.
+ * Focus comes from the global ring in globals.css.
  */
 export const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center gap-2 rounded-full border border-transparent bg-clip-padding font-medium whitespace-nowrap outline-none select-none transition-[background-color,box-shadow,border-color,color] duration-200 ease-standard focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:bg-surface-sunken disabled:text-subtle-foreground disabled:shadow-none [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5",
+  "inline-flex shrink-0 items-center justify-center gap-2 rounded-control border-2 font-semibold select-none transition-colors duration-150 ease-standard disabled:cursor-not-allowed disabled:opacity-60 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-5",
   {
     variants: {
       variant: {
         default:
-          "bg-primary text-primary-foreground hover:bg-[var(--gfs-accent-hover)] hover:shadow-elev-1 active:bg-[var(--gfs-accent-pressed)] active:shadow-none",
-        tonal:
-          "bg-accent text-accent-foreground hover:bg-[var(--gfs-blue-100)] dark:hover:bg-[var(--gfs-accent-container)]",
+          "border-primary bg-primary text-primary-foreground hover:bg-primary/85",
         outline:
-          "border-border bg-transparent text-link hover:border-primary hover:bg-primary/5",
-        secondary:
-          "bg-surface-sunken text-foreground hover:bg-[var(--gfs-outline-variant)]",
-        ghost: "bg-transparent text-link hover:bg-primary/5",
-        destructive:
-          "bg-danger-container text-on-danger-container hover:bg-danger-container/70",
-        "on-dark":
-          "bg-white text-[var(--gfs-grey-900)] hover:bg-[var(--gfs-grey-100)]",
-        "on-dark-outline":
-          "border-[var(--gfs-grey-700)] bg-transparent text-white hover:border-[var(--gfs-grey-500)] hover:bg-white/10",
-        link: "h-auto px-0 text-link underline-offset-4 hover:underline",
+          "border-primary bg-transparent text-foreground hover:bg-primary hover:text-primary-foreground",
+        ghost:
+          "border-transparent bg-transparent text-muted-foreground hover:bg-surface-sunken hover:text-foreground",
       },
       size: {
-        /** Dense product UI — admin, toolbars, inline actions. */
-        default: "h-10 px-5 text-sm",
-        sm: "h-8 px-4 text-sm",
-        /** Marketing pages — heroes, section CTAs. */
-        lg: "h-12 px-8 text-base",
-        icon: "size-10 px-0 [&_svg:not([class*='size-'])]:size-5",
-        "icon-sm": "size-8 px-0 [&_svg:not([class*='size-'])]:size-4",
-        "icon-lg": "size-12 px-0",
+        default: "min-h-11 px-4 py-2",
+        lg: "min-h-12 px-6 py-2",
+        icon: "size-11",
       },
     },
     defaultVariants: {

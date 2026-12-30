@@ -1,12 +1,14 @@
-import Link from "next/link";
-import { ArrowLeft, AlertTriangle, FolderTree, Plus } from "lucide-react";
-import { cn } from "@/lib/utils";
 import { buttonVariants } from "@/components/ui/button-variants";
 import { getSkillCategoryList, getSkillGroups } from "@/db/queries";
 import { deleteSkillCategory, saveSkillCategory } from "../../actions";
 import { DeleteButton } from "../../_components/delete-button";
 import { FlashToast } from "../../_components/flash-toast";
-import { PageHeader, Alert, Pill, rowInputClass, inputClass } from "../../_components/ui";
+import {
+  BackLink,
+  ErrorNote,
+  PageHeader,
+  inputClass,
+} from "../../_components/ui";
 
 export default async function SkillCategoriesPage({
   searchParams,
@@ -26,13 +28,7 @@ export default async function SkillCategoriesPage({
   return (
     <div>
       {saved && <FlashToast message="Skill category saved" />}
-      <Link
-        href="/admin/skills"
-        className="mb-4 inline-flex items-center gap-1.5 text-sm text-muted-foreground transition-colors hover:text-foreground"
-      >
-        <ArrowLeft className="size-4" />
-        Back to skills
-      </Link>
+      <BackLink href="/admin/skills" label="All skills" />
 
       <PageHeader
         title="Skill categories"
@@ -40,18 +36,16 @@ export default async function SkillCategoriesPage({
       />
 
       {error && (
-        <Alert tone="error" icon={<AlertTriangle className="size-4" />}>
-          {error}
-        </Alert>
+        <ErrorNote>{error}</ErrorNote>
       )}
 
-      <div className="overflow-hidden rounded-2xl border border-border bg-card">
+      <div className="max-w-3xl border-t-2 border-foreground">
         <form
           action={saveSkillCategory}
-          className="flex flex-col gap-3 border-b border-border bg-muted/30 p-5 sm:flex-row sm:items-end"
+          className="flex flex-col gap-3 py-6 sm:flex-row sm:items-end"
         >
-          <div className="flex-1 space-y-1.5">
-            <label className="text-sm font-medium text-foreground" htmlFor="new-category-name">
+          <div className="max-w-md flex-1 space-y-2">
+            <label className="block font-semibold" htmlFor="new-category-name">
               Add a category
             </label>
             <input
@@ -64,31 +58,24 @@ export default async function SkillCategoriesPage({
           </div>
           <button
             type="submit"
-            className={cn(buttonVariants({ variant: "default" }), "sm:self-end")}
+            className={buttonVariants({ size: "lg" })}
           >
-            <Plus className="mr-1.5 size-4" />
             Add category
           </button>
         </form>
 
-        <div className="p-3 sm:p-4">
-          <p className="px-1 pb-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-            {categories.length} {categories.length === 1 ? "category" : "categories"}
-          </p>
-          <div className="space-y-1.5">
+        <div>
+          <div className="border-b border-outline-variant">
             {categories.map((category) => {
               const count = countByCategoryId.get(category.id) ?? 0;
               return (
                 <div
                   key={category.id}
-                  className="group flex flex-col gap-2 rounded-xl border border-transparent p-2 transition-colors hover:border-border hover:bg-background/60 sm:flex-row sm:items-center sm:gap-3"
+                  className="flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-outline-variant py-2"
                 >
-                  <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground">
-                    <FolderTree className="size-4" aria-hidden />
-                  </span>
                   <form
                     action={saveSkillCategory}
-                    className="flex flex-1 items-center gap-2"
+                    className="flex max-w-lg flex-1 basis-72 items-center gap-2"
                   >
                     <input type="hidden" name="id" value={category.id} />
                     <input type="hidden" name="sortOrder" value={category.sortOrder} />
@@ -100,23 +87,22 @@ export default async function SkillCategoriesPage({
                       name="name"
                       required
                       defaultValue={category.name}
-                      className={rowInputClass}
+                      className={inputClass}
                     />
                     <button
                       type="submit"
-                      className={cn(buttonVariants({ variant: "outline", size: "sm" }))}
+                      className={buttonVariants({ variant: "outline" })}
                     >
                       Save
                     </button>
                   </form>
-                  <div className="flex items-center gap-2 pl-10 sm:pl-0">
-                    <Pill tone={count > 0 ? "accent" : "neutral"}>
+                  <div className="ml-auto flex items-center gap-3 text-sm text-muted-foreground">
+                    <span>
                       {count} {count === 1 ? "skill" : "skills"}
-                    </Pill>
+                    </span>
                     <form action={deleteSkillCategory}>
                       <input type="hidden" name="id" value={category.id} />
                       <DeleteButton
-                        compact
                         confirmLabel={`Delete category "${category.name}"?`}
                       />
                     </form>
@@ -125,7 +111,7 @@ export default async function SkillCategoriesPage({
               );
             })}
             {categories.length === 0 && (
-              <p className="px-1 py-6 text-center text-sm text-muted-foreground">
+              <p className="border-t border-outline-variant py-6 text-muted-foreground">
                 No categories yet. Add your first one above.
               </p>
             )}

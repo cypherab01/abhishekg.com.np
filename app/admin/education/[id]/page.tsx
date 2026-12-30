@@ -1,8 +1,7 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
 import { getEducationById } from "@/db/queries";
 import { EducationForm } from "../education-form";
+import { BackLink, PageHeader } from "../../_components/ui";
 
 export default async function EditEducationPage({
   params,
@@ -15,16 +14,8 @@ export default async function EditEducationPage({
 
   return (
     <div>
-      <Link
-        href="/admin/education"
-        className="mb-6 inline-flex items-center gap-1.5 text-sm text-muted-foreground hover:text-foreground"
-      >
-        <ArrowLeft className="size-4" />
-        Back
-      </Link>
-      <h1 className="mb-8 text-2xl font-light text-foreground">
-        Edit education
-      </h1>
+      <BackLink href="/admin/education" label="All education" />
+      <PageHeader title={education.degree} />
       <EducationForm education={education} />
     </div>
   );

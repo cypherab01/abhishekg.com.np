@@ -2,8 +2,8 @@ import { ensureProfile } from "@/db/queries";
 import { updateProfile } from "../actions";
 import { Field, TextArea } from "../_components/fields";
 import { UploadField } from "../_components/upload-field";
-import { SubmitButton } from "../_components/submit-button";
-import { PageHeader } from "../_components/ui";
+import { SaveBar } from "../_components/submit-button";
+import { PageHeader, Section } from "../_components/ui";
 import { FlashToast } from "../_components/flash-toast";
 
 export default async function AdminProfilePage({
@@ -16,16 +16,13 @@ export default async function AdminProfilePage({
 
   return (
     <div>
-      <PageHeader
-        title="Profile"
-        description="Your personal information, resume, and social links."
-      />
+      <PageHeader title="Profile" />
 
       {sp.saved && <FlashToast message="Profile saved" />}
 
-      <form action={updateProfile} className="space-y-5">
-        <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(320px,0.9fr)] lg:items-stretch">
-          <div className="space-y-5">
+      <form action={updateProfile}>
+        <Section title="Name and role">
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
             <Field
               label="Name"
               name="name"
@@ -38,7 +35,21 @@ export default async function AdminProfilePage({
               defaultValue={profile.initials}
               required
             />
-            <Field label="Role" name="role" defaultValue={profile.role} />
+            <Field
+              label="Role"
+              name="role"
+              defaultValue={profile.role}
+            />
+            <Field
+              label="Location"
+              name="location"
+              defaultValue={profile.location}
+            />
+          </div>
+        </Section>
+
+        <Section title="About you">
+          <div className="space-y-6">
             <Field
               label="Headline"
               name="headline"
@@ -48,57 +59,65 @@ export default async function AdminProfilePage({
               label="Summary"
               name="summary"
               defaultValue={profile.summary}
-              rows={5}
-              hint="Short intro shown in the hero section."
+              rows={4}
+              hint="Shown in search results and link previews."
             />
             <TextArea
               label="About"
               name="about"
               defaultValue={profile.about}
               rows={10}
-              hint="Longer bio shown on the About page. Line breaks are preserved."
+              hint="Shown on the About page. Line breaks are kept."
             />
           </div>
+        </Section>
 
-          <div className="h-full space-y-5 rounded-2xl border border-border bg-card p-4 sm:p-5">
-            <p className="text-sm font-medium text-foreground">Quick details</p>
-            <div className="grid grid-cols-1 gap-5">
-              <Field
-                label="Location"
-                name="location"
-                defaultValue={profile.location}
-              />
-              <Field label="Phone" name="phone" defaultValue={profile.phone} />
-              <Field
-                label="Email"
-                name="email"
-                type="email"
-                defaultValue={profile.email}
-                required
-              />
-              <Field
-                label="Website"
-                name="website"
-                defaultValue={profile.website}
-              />
-              <Field label="GitHub" name="github" defaultValue={profile.github} />
-              <Field
-                label="LinkedIn"
-                name="linkedin"
-                defaultValue={profile.linkedin}
-              />
-              <UploadField
-                label="Avatar"
-                name="avatarUrl"
-                endpoint="imageUploader"
-                defaultUrl={profile.avatarUrl}
-                hint="Drop a square image or click to browse."
-              />
-            </div>
+        <Section title="Photo">
+          <UploadField
+            label="Photo"
+            name="avatarUrl"
+            endpoint="imageUploader"
+            defaultUrl={profile.avatarUrl}
+            hint="A square image works best."
+          />
+        </Section>
+
+        <Section
+          title="Contact and links"
+          hint="Shown on the site or the resume."
+        >
+          <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
+            <Field
+              label="Email"
+              name="email"
+              defaultValue={profile.email}
+              type="email"
+              required
+            />
+            <Field
+              label="Phone"
+              name="phone"
+              defaultValue={profile.phone}
+            />
+            <Field
+              label="Website"
+              name="website"
+              defaultValue={profile.website}
+            />
+            <Field
+              label="GitHub"
+              name="github"
+              defaultValue={profile.github}
+            />
+            <Field
+              label="LinkedIn"
+              name="linkedin"
+              defaultValue={profile.linkedin}
+            />
           </div>
-        </div>
+        </Section>
 
-        <SubmitButton label="Save profile" />
+        <SaveBar label="Save profile" viewHref="/about" />
       </form>
     </div>
   );

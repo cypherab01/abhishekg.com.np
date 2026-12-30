@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { Pencil, GripVertical } from "lucide-react";
+import { GripVertical } from "lucide-react";
 import { toast } from "sonner";
 import type { Skill } from "@/db/schema";
 import { deleteSkill, reorderSkills } from "../actions";
 import { DeleteButton } from "../_components/delete-button";
 import { SortableList } from "../_components/sortable-list";
+import { handleClass } from "../_components/ui";
 import { cn } from "@/lib/utils";
 
 type SkillGroup = {
@@ -36,12 +37,10 @@ export function SkillsList({ groups }: { groups: SkillGroup[] }) {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-9">
       {groups.map((group) => (
         <section key={group.id}>
-          <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-            {group.label}
-          </p>
+          <h2 className="mb-3 text-xl font-bold">{group.label}</h2>
           <SortableList
             items={group.items}
             onReorder={handleReorder}
@@ -50,30 +49,28 @@ export function SkillsList({ groups }: { groups: SkillGroup[] }) {
             {(skill, handleProps, isDragging) => (
               <div
                 className={cn(
-                  "flex items-center gap-1 rounded-full border border-border bg-card py-1 pl-1.5 pr-1.5 text-sm text-foreground shadow-sm transition-colors hover:border-primary/40",
-                  isDragging && "border-primary/60 opacity-60",
+                  "flex min-h-11 items-center rounded-control border border-outline-variant bg-background",
+                  isDragging && "border-foreground",
                 )}
               >
                 <button
                   type="button"
                   {...handleProps}
-                  className="cursor-grab touch-none rounded-full p-0.5 text-muted-foreground/60 hover:text-foreground active:cursor-grabbing"
-                  aria-label="Drag to reorder"
+                  className={handleClass}
+                  aria-label={`Reorder ${skill.name}`}
                 >
-                  <GripVertical className="size-3.5" />
+                  <GripVertical className="size-4" />
                 </button>
-                <span>{skill.name}</span>
                 <Link
                   href={`/admin/skills/${skill.id}`}
-                  className="rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
-                  aria-label={`Edit ${skill.name}`}
+                  className="min-w-6 py-2 hover:underline"
                 >
-                  <Pencil className="size-3.5" />
+                  {skill.name}
                 </Link>
                 <form action={handleDelete}>
                   <input type="hidden" name="id" value={skill.id} />
                   <input type="hidden" name="name" value={skill.name} />
-                  <DeleteButton compact confirmLabel={`Delete "${skill.name}"?`} />
+                  <DeleteButton confirmLabel={`Delete "${skill.name}"?`} />
                 </form>
               </div>
             )}

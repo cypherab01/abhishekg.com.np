@@ -28,7 +28,7 @@ export default async function SiteLayout({
 
   if (!profile) {
     return (
-      <main className="gfs-container flex min-h-dvh flex-col items-center justify-center text-center">
+      <main className="site-container flex min-h-dvh flex-col items-center justify-center text-center">
         <h1 className="text-band tracking-[-0.01em]">No profile found.</h1>
         <p className="mt-4 text-muted-foreground">
           Run <code className="font-mono">pnpm db:seed</code> to populate the

@@ -6,15 +6,24 @@ export const navLinks = [
   { label: "Contact", href: "/#contact" },
 ] as const;
 
-export const adminNavLinks = [
-  { label: "Dashboard", href: "/admin", icon: "dashboard" },
-  { label: "Profile", href: "/admin/profile", icon: "profile" },
-  { label: "Experience", href: "/admin/experience", icon: "experience" },
-  { label: "Projects", href: "/admin/projects", icon: "projects" },
-  { label: "Education", href: "/admin/education", icon: "education" },
-  { label: "Skills", href: "/admin/skills", icon: "skills" },
-  { label: "Resume", href: "/admin/resume", icon: "resume" },
-  { label: "Messages", href: "/admin/messages", icon: "messages" },
+/** Content follows the order visitors meet it on the site. */
+export const adminNavGroups = [
+  {
+    label: null,
+    links: [
+      { label: "Overview", href: "/admin" },
+      { label: "Messages", href: "/admin/messages" },
+    ],
+  },
+  {
+    label: "On the site",
+    links: [
+      { label: "Profile", href: "/admin/profile" },
+      { label: "Projects", href: "/admin/projects" },
+      { label: "Experience", href: "/admin/experience" },
+      { label: "Education", href: "/admin/education" },
+      { label: "Skills", href: "/admin/skills" },
+      { label: "Resume", href: "/admin/resume" },
+    ],
+  },
 ] as const;
-
-export type AdminNavIcon = (typeof adminNavLinks)[number]["icon"];

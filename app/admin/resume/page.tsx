@@ -32,7 +32,7 @@ export default async function AdminResumePage({
     <div>
       <PageHeader
         title="Resume"
-        description="Choose what appears on the downloadable resume PDF."
+        description="Choose what goes into the PDF visitors download."
       />
       {sp.saved && <FlashToast message="Resume settings saved" />}
       <ResumeBuilder

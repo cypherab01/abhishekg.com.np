@@ -1,18 +1,28 @@
+import Link from "next/link";
 import { cn } from "@/lib/utils";
+import { buttonVariants } from "@/components/ui/button-variants";
 
-/**
- * Material 3 outlined text field: 8px radius, hairline outline, and a focus
- * state made of border + inset shadow so the field never shifts by a pixel.
- */
-export const inputClass =
-  "w-full rounded-lg border border-border bg-background px-4 py-2.5 text-sm text-foreground outline-none transition-[border-color,box-shadow] duration-150 ease-standard placeholder:text-subtle-foreground hover:border-foreground focus:border-primary focus:shadow-[inset_0_0_0_1px_var(--gfs-accent)]";
+export const inputClass = "site-input";
 
-/**
- * Compact inline-edit input for list rows — borderless at rest, revealing an
- * outline on hover and focus.
- */
-export const rowInputClass =
-  "w-full min-w-0 rounded-lg border border-transparent bg-transparent px-3 py-1.5 text-sm font-medium text-foreground outline-none transition-[border-color,box-shadow] duration-150 ease-standard placeholder:text-subtle-foreground hover:border-border focus:border-primary focus:shadow-[inset_0_0_0_1px_var(--gfs-accent)]";
+/** Small square control inside a row: drag handle, edit, delete. */
+export const iconButtonClass =
+  "inline-flex size-10 shrink-0 items-center justify-center rounded-control text-muted-foreground transition-colors hover:bg-surface-sunken hover:text-foreground disabled:opacity-40";
+
+export const handleClass = cn(
+  iconButtonClass,
+  "cursor-grab touch-none active:cursor-grabbing",
+);
+
+export function BackLink({ href, label }: { href: string; label: string }) {
+  return (
+    <Link
+      href={href}
+      className="mb-3 inline-flex min-h-11 items-center underline underline-offset-4 hover:decoration-2"
+    >
+      {label}
+    </Link>
+  );
+}
 
 export function PageHeader({
   title,
@@ -20,144 +30,121 @@ export function PageHeader({
   action,
 }: {
   title: string;
-  description?: string;
+  description?: React.ReactNode;
   action?: React.ReactNode;
 }) {
   return (
-    <div className="mb-8">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        {/* M3 headline-small: 24px, weight 400. */}
-        <h1 className="text-2xl leading-8">{title}</h1>
-        {action}
+    <header className="mb-8 md:mb-10">
+      <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+        <h1 className="site-display text-4xl">{title}</h1>
+        {action && <div className="flex flex-wrap gap-3">{action}</div>}
       </div>
       {description && (
-        <p className="mt-2 max-w-[60ch] text-sm text-muted-foreground">
-          {description}
-        </p>
+        <p className="mt-3 max-w-[54ch] text-muted-foreground">{description}</p>
       )}
-    </div>
+    </header>
   );
 }
 
 /**
- * Tonal surface card. In M3 a "higher" surface is lighter, not shadowed —
- * elevation comes from the surface-container ramp, so there is no resting
- * shadow here.
+ * One part of a page or form: title on the left, content on the right, the
+ * same column the public pages use.
  */
-export function Card({
-  className,
+export function Section({
+  title,
+  hint,
+  id,
+  stacked = false,
   children,
 }: {
-  className?: string;
+  title: string;
+  hint?: React.ReactNode;
+  id?: string;
+  /** Title above the content, for sections inside a narrow column. */
+  stacked?: boolean;
   children: React.ReactNode;
 }) {
   return (
-    <div
+    <section
       className={cn(
-        "surface-container rounded-2xl border border-outline-variant",
-        className,
+        "grid grid-cols-1 gap-x-10 gap-y-5 border-t-2 border-foreground py-7",
+        !stacked && "lg:grid-cols-[13rem_minmax(0,1fr)]",
       )}
+    >
+      <div>
+        <h2 id={id} className="text-xl font-bold leading-tight">
+          {title}
+        </h2>
+        {hint && (
+          <p className="mt-2 max-w-[40ch] text-sm text-muted-foreground">
+            {hint}
+          </p>
+        )}
+      </div>
+      <div className="min-w-0">{children}</div>
+    </section>
+  );
+}
+
+export function EmptyState({
+  title,
+  children,
+  href,
+  action,
+}: {
+  title: string;
+  children: React.ReactNode;
+  href?: string;
+  action?: string;
+}) {
+  return (
+    <div className="border-t-2 border-foreground py-8">
+      <p className="text-xl font-bold">{title}</p>
+      <p className="mt-2 max-w-[54ch] text-muted-foreground">{children}</p>
+      {href && action && (
+        <Link href={href} className={cn(buttonVariants(), "mt-5")}>
+          {action}
+        </Link>
+      )}
+    </div>
+  );
+}
+
+export function ErrorNote({ children }: { children: React.ReactNode }) {
+  return (
+    <p
+      role="alert"
+      className="mb-6 max-w-[65ch] rounded-control bg-danger-container p-4 font-medium text-on-danger-container"
     >
       {children}
-    </div>
+    </p>
   );
 }
 
-type AlertTone = "error" | "success" | "info";
-
-const alertTones: Record<AlertTone, string> = {
-  error: "bg-danger-container text-on-danger-container",
-  success: "bg-success-container text-on-success-container",
-  info: "bg-accent text-accent-foreground",
-};
-
-export function Alert({
-  tone = "info",
-  icon,
-  children,
-}: {
-  tone?: AlertTone;
-  icon?: React.ReactNode;
-  children: React.ReactNode;
-}) {
+/** Marks what is new or current. Always a word, never color alone. */
+export function Tag({ children }: { children: React.ReactNode }) {
   return (
-    <div
-      role={tone === "error" ? "alert" : "status"}
-      className={cn(
-        "mb-6 flex items-start gap-3 rounded-xl p-4 text-sm",
-        alertTones[tone],
-      )}
-    >
-      {icon && <span className="mt-0.5 shrink-0">{icon}</span>}
-      <span>{children}</span>
-    </div>
-  );
-}
-
-type PillTone = "neutral" | "success" | "danger" | "accent";
-
-const pillTones: Record<PillTone, string> = {
-  neutral: "bg-surface-sunken text-muted-foreground",
-  success: "bg-success-container text-on-success-container",
-  danger: "bg-danger-container text-on-danger-container",
-  accent: "bg-accent text-accent-foreground",
-};
-
-/** Suggestion chip: pill, 24px, label-medium. */
-export function Pill({
-  children,
-  tone = "neutral",
-  className,
-}: {
-  children: React.ReactNode;
-  tone?: PillTone;
-  className?: string;
-}) {
-  return (
-    <span
-      className={cn(
-        "inline-flex items-center gap-1 rounded-full px-3 py-0.5 text-xs font-medium",
-        pillTones[tone],
-        className,
-      )}
-    >
+    <span className="inline-block rounded-control bg-marigold px-1.5 text-sm font-semibold leading-6 text-on-marigold">
       {children}
     </span>
   );
 }
 
 /**
- * Admin listing table. The shell owns the border and the rounding so the
- * table itself can stay a plain `<table>`; `overflow-x-auto` is the escape
- * hatch for narrow screens, and secondary columns are dropped with
- * `hidden md:table-cell` before it ever comes to that.
+ * A plain ruled table. It scrolls inside its own box as a last resort;
+ * secondary columns fold into the first one before it comes to that.
  */
-export function TableShell({
-  children,
-  className,
-}: {
-  children: React.ReactNode;
-  className?: string;
-}) {
+export function TableShell({ children }: { children: React.ReactNode }) {
   return (
-    <div
-      className={cn(
-        "overflow-x-auto rounded-2xl border border-border bg-card",
-        className,
-      )}
-    >
-      <table className="w-full border-collapse text-sm">{children}</table>
+    <div className="overflow-x-auto border-t-2 border-foreground">
+      <table className="w-full border-collapse">{children}</table>
     </div>
   );
 }
 
-/** Column heading: label-small, muted, on the sunken header band. */
 export const thClass =
-  "whitespace-nowrap px-4 py-3 text-left text-xs font-medium uppercase tracking-[0.06em] text-muted-foreground";
+  "whitespace-nowrap py-2 pr-5 text-left text-sm font-semibold text-muted-foreground";
 
-/** Body cell. Rows are separated by a hairline rather than boxed. */
-export const tdClass =
-  "border-t border-border px-4 py-3 align-middle text-foreground";
+export const tdClass = "border-t border-outline-variant py-3 pr-5 align-top";
 
-/** Row: a faint hover so the pointer has something to land on. */
-export const trClass = "transition-colors hover:bg-surface-sunken";
+export const trClass = "hover:bg-surface-tinted";

@@ -21,8 +21,8 @@ export function Field({
   hint?: string;
 }) {
   return (
-    <div className="space-y-1.5">
-      <label htmlFor={name} className="text-sm font-medium text-foreground">
+    <div className="space-y-2">
+      <label htmlFor={name} className="block font-semibold">
         {label}
       </label>
       <input
@@ -33,9 +33,14 @@ export function Field({
         required={required}
         placeholder={placeholder}
         defaultValue={defaultValue ?? undefined}
+        aria-describedby={hint ? `${name}-hint` : undefined}
         className={inputClass}
       />
-      {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
+      {hint && (
+        <p id={`${name}-hint`} className="max-w-[60ch] text-sm text-muted-foreground">
+          {hint}
+        </p>
+      )}
     </div>
   );
 }
@@ -58,8 +63,8 @@ export function TextArea({
   hint?: string;
 }) {
   return (
-    <div className="space-y-1.5">
-      <label htmlFor={name} className="text-sm font-medium text-foreground">
+    <div className="space-y-2">
+      <label htmlFor={name} className="block font-semibold">
         {label}
       </label>
       <textarea
@@ -69,9 +74,14 @@ export function TextArea({
         required={required}
         placeholder={placeholder}
         defaultValue={defaultValue ?? undefined}
+        aria-describedby={hint ? `${name}-hint` : undefined}
         className={cn(inputClass, "resize-y")}
       />
-      {hint && <p className="text-xs text-muted-foreground">{hint}</p>}
+      {hint && (
+        <p id={`${name}-hint`} className="max-w-[60ch] text-sm text-muted-foreground">
+          {hint}
+        </p>
+      )}
     </div>
   );
 }
@@ -86,14 +96,50 @@ export function Checkbox({
   defaultChecked?: boolean;
 }) {
   return (
-    <label className="flex items-center gap-2 text-sm text-foreground">
+    <label className="flex min-h-11 items-center gap-3">
       <input
         type="checkbox"
         name={name}
         defaultChecked={defaultChecked}
-        className="size-4 accent-primary"
+        className="size-5 shrink-0 accent-primary"
       />
       {label}
     </label>
+  );
+}
+
+export function Select({
+  label,
+  name,
+  defaultValue,
+  hint,
+  children,
+}: {
+  label: string;
+  name: string;
+  defaultValue?: string | number;
+  hint?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="space-y-2">
+      <label htmlFor={name} className="block font-semibold">
+        {label}
+      </label>
+      <select
+        id={name}
+        name={name}
+        defaultValue={defaultValue}
+        aria-describedby={hint ? `${name}-hint` : undefined}
+        className={inputClass}
+      >
+        {children}
+      </select>
+      {hint && (
+        <p id={`${name}-hint`} className="max-w-[60ch] text-sm text-muted-foreground">
+          {hint}
+        </p>
+      )}
+    </div>
   );
 }

@@ -7,7 +7,7 @@ import { homeCopy } from "@/lib/site-copy";
 export function Hero({ profile }: { profile: Profile }) {
   return (
     <section className="site-field">
-      <div className="gfs-container pb-14 pt-10 md:pb-20 md:pt-14">
+      <div className="site-container pb-14 pt-10 md:pb-20 md:pt-14">
         <div className="flex items-center gap-3">
           {profile.avatarUrl && (
             <Image

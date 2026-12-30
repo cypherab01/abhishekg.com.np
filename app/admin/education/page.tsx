@@ -1,9 +1,7 @@
 import Link from "next/link";
-import { Plus } from "lucide-react";
 import { getEducation } from "@/db/queries";
 import { PageHeader } from "../_components/ui";
 import { buttonVariants } from "@/components/ui/button-variants";
-import { cn } from "@/lib/utils";
 import { EducationList } from "./education-list";
 import { FlashToast } from "../_components/flash-toast";
 
@@ -19,14 +17,13 @@ export default async function AdminEducationPage({
       {sp.saved && <FlashToast message="Education saved" />}
       <PageHeader
         title="Education"
-        description="Academic background."
+        description="Drag to set the order visitors see."
         action={
           <Link
             href="/admin/education/new"
-            className={cn(buttonVariants({ variant: "default" }))}
+            className={buttonVariants()}
           >
-            <Plus className="size-4 mr-1.5" />
-            Add
+            Add education
           </Link>
         }
       />

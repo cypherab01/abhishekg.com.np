@@ -24,7 +24,7 @@ export function Section({
 
   return (
     <section id={id} aria-labelledby={headingId} className={className}>
-      <div className="gfs-container">
+      <div className="site-container">
         <div
           className={cn(
             "grid grid-cols-1 gap-x-10 gap-y-8 border-t-2 border-foreground py-10",

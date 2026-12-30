@@ -99,7 +99,7 @@ function DeviceFrame({
     return (
       <div
         className={cn(
-          "mx-auto flex flex-col overflow-hidden rounded-[2rem] border-[6px] border-neutral-900 bg-neutral-900 shadow-elev-3 dark:border-neutral-700 dark:bg-neutral-700",
+          "mx-auto flex flex-col overflow-hidden rounded-[2rem] border-[6px] border-neutral-900 bg-neutral-900 dark:border-neutral-700 dark:bg-neutral-700",
           byHeight && "h-full w-auto",
         )}
         style={frameStyle}
@@ -132,7 +132,7 @@ function DeviceFrame({
   return (
     <div
       className={cn(
-        "mx-auto flex flex-col overflow-hidden rounded-md border border-outline-variant bg-background",
+        "mx-auto flex flex-col overflow-hidden rounded-picture border border-outline-variant bg-background",
         byHeight && "h-full w-auto",
       )}
       style={frameStyle}
@@ -196,7 +196,7 @@ function GalleryTile({
       tabIndex={tabIndex}
       onClick={onOpen}
       className={cn(
-        "group relative cursor-zoom-in rounded-md",
+        "group relative cursor-zoom-in rounded-picture",
         className,
       )}
     >

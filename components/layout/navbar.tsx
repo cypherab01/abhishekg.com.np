@@ -49,7 +49,7 @@ export function Navbar({ name }: NavbarProps) {
     >
       <nav
         aria-label="Main"
-        className="gfs-container flex h-14 items-center justify-between gap-6 md:h-16"
+        className="site-container flex h-14 items-center justify-between gap-6 md:h-16"
       >
         <Link href="/" className="py-3 font-bold text-foreground">
           {name}
@@ -91,7 +91,7 @@ export function Navbar({ name }: NavbarProps) {
         hidden={!mobileOpen}
         className="fixed inset-x-0 bottom-0 top-14 z-50 overflow-y-auto bg-background md:hidden"
       >
-        <div className="gfs-container flex flex-col py-6">
+        <div className="site-container flex flex-col py-6">
           {navLinks.map((link) => (
             <HashLink
               key={link.href}

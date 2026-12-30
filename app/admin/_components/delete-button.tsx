@@ -4,12 +4,16 @@ import { useFormStatus } from "react-dom";
 import { Trash2 } from "lucide-react";
 import { cn } from "@/lib/utils";
 
+/**
+ * Quiet until pointed at, so a list of rows is not a column of red. The
+ * question names what goes, and doubles as the accessible name.
+ */
 export function DeleteButton({
-  confirmLabel = "Delete this item?",
-  compact = false,
+  confirmLabel,
+  withText = false,
 }: {
-  confirmLabel?: string;
-  compact?: boolean;
+  confirmLabel: string;
+  withText?: boolean;
 }) {
   const { pending } = useFormStatus();
   return (
@@ -19,14 +23,15 @@ export function DeleteButton({
       onClick={(e) => {
         if (!confirm(confirmLabel)) e.preventDefault();
       }}
-      aria-label="Delete"
+      aria-label={confirmLabel.replace(/\?$/, "")}
+      title="Delete"
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-md text-sm text-destructive transition-colors hover:bg-destructive/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-destructive/40 disabled:opacity-50",
-        compact ? "px-2 py-1" : "px-3 py-2",
+        "inline-flex items-center justify-center gap-2 rounded-control text-muted-foreground transition-colors hover:bg-danger-container hover:text-on-danger-container disabled:opacity-50",
+        withText ? "min-h-11 px-3 font-semibold" : "size-10 shrink-0",
       )}
     >
-      <Trash2 className="size-4" />
-      {!compact && (pending ? "Deleting..." : "Delete")}
+      <Trash2 className="size-4" aria-hidden />
+      {withText && (pending ? "Deleting" : "Delete")}
     </button>
   );
 }

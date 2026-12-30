@@ -7,12 +7,27 @@ import type { Education } from "@/db/schema";
 import { deleteEducation, reorderEducation } from "../actions";
 import { DeleteButton } from "../_components/delete-button";
 import { SortableTable } from "../_components/sortable-list";
-import { thClass, tdClass, trClass } from "../_components/ui";
+import {
+  EmptyState,
+  handleClass,
+  iconButtonClass,
+  tdClass,
+  thClass,
+  trClass,
+} from "../_components/ui";
 import { cn } from "@/lib/utils";
 
 export function EducationList({ items }: { items: Education[] }) {
   if (items.length === 0) {
-    return <p className="text-sm text-muted-foreground">No entries yet.</p>;
+    return (
+      <EmptyState
+        title="No education yet"
+        href="/admin/education/new"
+        action="Add education"
+      >
+        Add a degree or school to show it on the homepage and resume.
+      </EmptyState>
+    );
   }
 
   async function handleReorder(ids: number[]) {
@@ -49,17 +64,19 @@ export function EducationList({ items }: { items: Education[] }) {
           <th className={thClass}>Degree</th>
           <th className={cn(thClass, "hidden md:table-cell")}>Institution</th>
           <th className={cn(thClass, "hidden sm:table-cell")}>Period</th>
-          <th className={cn(thClass, "w-24 text-right")}>Actions</th>
+          <th className={cn(thClass, "md:w-24 pr-0 text-right")}>
+                      <span className="sr-only md:not-sr-only">Actions</span>
+                    </th>
         </tr>
       }
     >
       {(edu, handleProps) => (
         <>
-          <td className={cn(tdClass, "w-10 pr-0")}>
+          <td className={cn(tdClass, "w-12 py-1.5 pr-1")}>
             <button
               type="button"
               {...handleProps}
-              className="cursor-grab touch-none rounded-md p-1 text-muted-foreground/60 hover:bg-muted hover:text-foreground active:cursor-grabbing"
+              className={handleClass}
               aria-label={`Reorder ${edu.degree}`}
             >
               <GripVertical className="size-4" />
@@ -69,23 +86,24 @@ export function EducationList({ items }: { items: Education[] }) {
           <td className={tdClass}>
             <Link
               href={`/admin/education/${edu.id}`}
-              className="font-medium text-foreground hover:underline"
+              className="inline-block py-1 font-bold hover:underline"
             >
               {edu.degree}
             </Link>
             {/* The columns the narrow layout drops are folded in here rather
                 than lost. */}
-            <p className="text-xs text-muted-foreground md:hidden">
-              {[edu.institution, `${edu.startDate} – ${edu.endDate}`]
-                .filter(Boolean)
-                .join(" · ")}
+            <p className="text-muted-foreground md:hidden">
+              {edu.institution}
+              <span className="block">
+                {[edu.startDate, edu.endDate].filter(Boolean).join(" – ")}
+              </span>
             </p>
           </td>
 
           <td
             className={cn(tdClass, "hidden text-muted-foreground md:table-cell")}
           >
-            {edu.institution || "—"}
+            {edu.institution || "None"}
           </td>
 
           <td
@@ -96,14 +114,14 @@ export function EducationList({ items }: { items: Education[] }) {
           >
             {edu.startDate || edu.endDate
               ? `${edu.startDate} – ${edu.endDate}`
-              : "—"}
+              : "None"}
           </td>
 
-          <td className={cn(tdClass, "w-24")}>
-            <div className="flex items-center justify-end gap-1">
+          <td className={cn(tdClass, "md:w-24 py-1.5 pr-0")}>
+            <div className="flex justify-end">
               <Link
                 href={`/admin/education/${edu.id}`}
-                className="state-layer rounded-full p-2 text-muted-foreground hover:text-foreground"
+                className={cn(iconButtonClass, "hidden md:inline-flex")}
                 aria-label={`Edit ${edu.degree}`}
               >
                 <Pencil className="size-4" />
@@ -111,7 +129,7 @@ export function EducationList({ items }: { items: Education[] }) {
               <form action={handleDelete}>
                 <input type="hidden" name="id" value={edu.id} />
                 <input type="hidden" name="degree" value={edu.degree} />
-                <DeleteButton compact confirmLabel={`Delete "${edu.degree}"?`} />
+                <DeleteButton confirmLabel={`Delete "${edu.degree}"?`} />
               </form>
             </div>
           </td>
