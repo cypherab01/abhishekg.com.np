@@ -1,43 +1,32 @@
 import type { Experience } from "@/db/schema";
-import { Section, type SectionTone } from "@/components/layout/section";
+import { Section } from "@/components/layout/section";
 import { Timeline, TimelineItem } from "@/components/ui/timeline";
-import { Reveal } from "@/components/ui/reveal";
 
 export function ExperienceSection({
   experiences,
-  title = "Experience",
-  headline = "Where the work happened.",
+  title,
   id = "experience",
-  tone = "tinted",
+  visibleLines,
 }: {
   experiences: Experience[];
-  /** Eyebrow — names the section. */
-  title?: string;
-  /** Headline — sentence case, terminal period. */
-  headline?: string;
+  title: string;
   id?: string;
-  tone?: SectionTone;
+  visibleLines?: number;
 }) {
   if (experiences.length === 0) return null;
 
   return (
-    <Section id={id} eyebrow={title} title={headline} tone={tone}>
+    <Section id={id} title={title}>
       <Timeline>
-        {experiences.map((exp, i) => (
-          <Reveal key={exp.id} delay={i * 60}>
-            <TimelineItem
-              title={exp.title}
-              subtitle={
-                exp.company
-                  ? `${exp.company}${exp.location ? ` · ${exp.location}` : ""}`
-                  : exp.location
-              }
-              date={`${exp.startDate}${exp.endDate ? ` – ${exp.endDate}` : ""}`}
-              description={exp.responsibilities}
-              tags={exp.technologies}
-              isLast={i === experiences.length - 1}
-            />
-          </Reveal>
+        {experiences.map((exp) => (
+          <TimelineItem
+            key={exp.id}
+            title={exp.title}
+            subtitle={[exp.company, exp.location].filter(Boolean).join(", ")}
+            date={`${exp.startDate}${exp.endDate ? ` – ${exp.endDate}` : ""}`}
+            description={exp.responsibilities}
+            visibleLines={visibleLines}
+          />
         ))}
       </Timeline>
     </Section>

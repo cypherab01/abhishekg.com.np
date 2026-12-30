@@ -7,15 +7,13 @@ import { Menu, X } from "lucide-react";
 import { navLinks } from "@/lib/nav";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
 import { Button } from "@/components/ui/button";
-import { buttonVariants } from "@/components/ui/button-variants";
 import { cn } from "@/lib/utils";
 
 interface NavbarProps {
-  initials: string;
   name: string;
 }
 
-export function Navbar({ initials, name }: NavbarProps) {
+export function Navbar({ name }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -53,49 +51,26 @@ export function Navbar({ initials, name }: NavbarProps) {
         aria-label="Main"
         className="gfs-container flex h-14 items-center justify-between gap-6 md:h-16"
       >
-        <Link
-          href="/"
-          className="flex items-center gap-2.5 text-base font-medium tracking-[-0.01em] text-foreground"
-        >
-          <span
-            aria-hidden
-            className="flex size-8 items-center justify-center rounded-full bg-accent text-sm font-medium text-accent-foreground"
-          >
-            {initials}
-          </span>
-          <span className="hidden sm:inline">{name}</span>
+        <Link href="/" className="py-3 font-bold text-foreground">
+          {name}
         </Link>
 
         {/* Desktop links */}
-        <div className="hidden items-center gap-8 md:flex">
+        <div className="hidden items-center gap-7 md:flex">
           {navLinks.map((link) => (
             <HashLink
               key={link.href}
               href={link.href}
-              className="text-sm font-medium text-muted-foreground transition-colors duration-200 ease-standard hover:text-foreground"
+              className="py-3 text-base font-medium text-foreground underline-offset-4 hover:underline"
             >
               {link.label}
             </HashLink>
           ))}
-          <div className="flex items-center gap-2">
-            <ThemeToggle />
-            <HashLink
-              href="/#contact"
-              className={cn(buttonVariants({ variant: "default" }))}
-            >
-              Get in touch
-            </HashLink>
-          </div>
+          <ThemeToggle />
         </div>
 
-        {/* Mobile controls — the primary CTA stays visible in the bar. */}
+        {/* Mobile controls. */}
         <div className="flex items-center gap-1 md:hidden">
-          <HashLink
-            href="/#contact"
-            className={cn(buttonVariants({ variant: "default", size: "sm" }))}
-          >
-            Get in touch
-          </HashLink>
           <Button
             variant="ghost"
             size="icon"
@@ -103,7 +78,7 @@ export function Navbar({ initials, name }: NavbarProps) {
             aria-controls="mobile-nav"
             aria-label={mobileOpen ? "Close menu" : "Open menu"}
             onClick={() => setMobileOpen(!mobileOpen)}
-            className="text-foreground"
+            className="size-12 text-foreground"
           >
             {mobileOpen ? <X /> : <Menu />}
           </Button>

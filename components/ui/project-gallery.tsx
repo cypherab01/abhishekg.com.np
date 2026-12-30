@@ -1,8 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import Image from "next/image";
-import { ChevronLeft, ChevronRight, Expand, Pause, Play, X } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { CoverImage } from "@/components/ui/cover-image";
+import { ChevronLeft, ChevronRight, Expand, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type Orientation = "landscape" | "portrait";
@@ -62,25 +62,6 @@ function useShapes(urls: string[]): Record<string, Shape> {
 }
 
 /**
- * Read once on mount and kept live: the strip swaps between a drifting marquee
- * and a static wrapped grid, and that is a render decision, not a style one —
- * the grid must never be a horizontally scrolling track in disguise.
- */
-function usePrefersReducedMotion() {
-  const [reduced, setReduced] = useState(false);
-
-  useEffect(() => {
-    const query = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = () => setReduced(query.matches);
-    sync();
-    query.addEventListener("change", sync);
-    return () => query.removeEventListener("change", sync);
-  }, []);
-
-  return reduced;
-}
-
-/**
  * Device frame. Phone-shaped shots sit in a bezel, everything else in a browser
  * window — the frame tells a visitor which product they're looking at before
  * they read a word.
@@ -130,7 +111,7 @@ function DeviceFrame({
           )}
           style={screenStyle}
         >
-          <Image
+          <CoverImage
             src={src}
             alt={alt}
             fill
@@ -151,7 +132,7 @@ function DeviceFrame({
   return (
     <div
       className={cn(
-        "mx-auto flex flex-col overflow-hidden rounded-2xl border border-outline-variant bg-surface shadow-elev-3",
+        "mx-auto flex flex-col overflow-hidden rounded-md border border-outline-variant bg-background",
         byHeight && "h-full w-auto",
       )}
       style={frameStyle}
@@ -172,7 +153,7 @@ function DeviceFrame({
         )}
         style={screenStyle}
       >
-        <Image
+        <CoverImage
           src={src}
           alt={alt}
           fill
@@ -186,8 +167,8 @@ function DeviceFrame({
 }
 
 /**
- * One screenshot as a pressable tile: the frame lifts a little under the
- * pointer and a zoom badge fades in, so the whole strip reads as openable
+ * One screenshot as a pressable tile: the zoom badge appears under the
+ * pointer, so the whole strip reads as openable
  * rather than as decoration that happens to react.
  */
 function GalleryTile({
@@ -215,7 +196,7 @@ function GalleryTile({
       tabIndex={tabIndex}
       onClick={onOpen}
       className={cn(
-        "group relative cursor-zoom-in rounded-2xl transition-transform duration-300 ease-emphasized hover:-translate-y-1.5 motion-reduce:hover:translate-y-0",
+        "group relative cursor-zoom-in rounded-md",
         className,
       )}
     >
@@ -245,113 +226,8 @@ function GalleryTile({
   );
 }
 
-/**
- * The cover shot, laid back on a shallow perspective plane and scrubbed
- * upright by scroll: it sits pitched away and dropped down the page at rest,
- * and standing it up is precisely what scrolling does — the angle tracks the
- * scroll position rather than playing once on entry.
- *
- * The at-rest pose lives in CSS (`.gfs-tilt-card`) so server and client markup
- * agree, and the scrub overwrites it inline from a rAF once mounted.
- */
-function HeroShot({
-  src,
-  name,
-  shape,
-  onOpen,
-}: {
-  src: string;
-  name: string;
-  shape: Shape;
-  onOpen: () => void;
-}) {
-  const stage = useRef<HTMLDivElement>(null);
-  const card = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const stageEl = stage.current;
-    const cardEl = card.current;
-    if (!stageEl || !cardEl) return;
-
-    // Reduced motion needs no branch here: the stylesheet pins the card
-    // upright, and its `!important` outranks anything written inline below.
-    let frame: number | null = null;
-
-    const render = () => {
-      frame = null;
-      const scrollY = window.scrollY;
-      // Anchored to scroll depth rather than viewport entry: the hero is above
-      // the fold on load, so an entry-based range would already be finished
-      // before the visitor had a chance to see the slope.
-      const stageTop = stageEl.getBoundingClientRect().top + scrollY;
-      const begin = Math.max(0, stageTop - window.innerHeight * 0.8);
-      const travel = window.innerHeight * 0.6;
-      const p = Math.min(1, Math.max(0, (scrollY - begin) / travel));
-      // Ease-out: the pitch opens up early, then settles rather than snapping.
-      const eased = 1 - Math.pow(1 - p, 3);
-
-      const rotateX = 8 * (1 - eased);
-      const translateY = 24 * (1 - eased);
-      const scale = 0.97 + 0.03 * eased;
-      cardEl.style.transform = `translateY(${translateY}px) rotateX(${rotateX}deg) scale(${scale})`;
-    };
-
-    const schedule = () => {
-      if (frame === null) frame = requestAnimationFrame(render);
-    };
-
-    render();
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
-    return () => {
-      window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
-      if (frame !== null) cancelAnimationFrame(frame);
-    };
-  }, []);
-
-  return (
-    <div ref={stage} className="gfs-tilt-stage relative isolate mt-6 md:mt-8">
-      {/* Ambient wash so the shot sits on a stage instead of floating in an
-          empty white page — the single biggest reason the old hero read flat. */}
-      <span
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 bottom-0 top-16 -z-10 mx-auto w-[92%] max-w-[1100px] rounded-[50%] bg-primary/10 blur-[90px] dark:bg-primary/20"
-      />
-      <div
-        ref={card}
-        className={cn(
-          "gfs-tilt-card mx-auto px-4",
-          shape.orientation === "portrait"
-            ? "max-w-[360px]"
-            : "max-w-[1180px] md:px-8",
-        )}
-      >
-        <GalleryTile
-          src={src}
-          alt={`The cover screen of ${name}. Select to view full size.`}
-          shape={shape}
-          onOpen={onOpen}
-          fit="width"
-          className="block w-full"
-          priority
-        />
-      </div>
-    </div>
-  );
-}
-
-/**
- * Two full-bleed rows drifting in opposite directions. Each track is rendered
- * twice and translated by half its width, so the loop is seamless; short
- * galleries repeat first so a row is never mostly gap. Hover — or the pause
- * control — stops both rows, and any tile opens the shot full size.
- *
- * There is deliberately no horizontal scrolling anywhere: when motion is
- * reduced the strip is re-rendered as a wrapped grid rather than being turned
- * into a scroller the visitor has to drag.
- */
-function ScreenshotStrip({
+/** Every remaining screenshot, wrapped in rows. Any of them opens full size. */
+function ScreenshotGrid({
   images,
   name,
   shapes,
@@ -362,128 +238,29 @@ function ScreenshotStrip({
   shapes: Record<string, Shape>;
   onOpen: (index: number) => void;
 }) {
-  const reduced = usePrefersReducedMotion();
-  const [paused, setPaused] = useState(false);
-
-  // Split across the two rows so a visitor sees twice as much at a glance and
-  // neither row repeats while the other still has new shots to show.
-  const rows = useMemo(() => {
-    const indices = images.map((_, i) => i);
-    return [
-      indices.filter((i) => i % 2 === 0),
-      indices.filter((i) => i % 2 === 1),
-    ].filter((row) => row.length > 0);
-  }, [images]);
-
-  const tileAlt = (index: number) =>
-    `${name} screenshot ${index + 1} of ${images.length}. Select to view full size.`;
-
-  if (reduced) {
-    return (
-      <div className="gfs-container mt-20 md:mt-24">
-        <p className="mb-5 text-sm text-muted-foreground">
-          {images.length} screens · select any to view it full size
-        </p>
-        <ul className="flex flex-wrap justify-center gap-5">
-          {images.map((url, index) => (
-            <li key={url} className="h-[200px] md:h-[260px]">
-              <GalleryTile
-                src={url}
-                alt={tileAlt(index)}
-                shape={shapes[url] ?? ASSUMED}
-                onOpen={() => onOpen(index)}
-                fit="height"
-                className="h-full"
-              />
-            </li>
-          ))}
-        </ul>
-      </div>
-    );
-  }
-
   return (
-    <div className="mt-20 md:mt-24">
-      <div className="gfs-container mb-5 flex items-center justify-between gap-4">
-        <p className="text-sm text-muted-foreground">
-          {images.length} screens · select any to view it full size
-        </p>
-        <button
-          type="button"
-          onClick={() => setPaused((value) => !value)}
-          aria-pressed={paused}
-          className="inline-flex h-9 items-center gap-2 rounded-full border border-border px-4 text-sm font-medium text-muted-foreground transition-colors duration-200 ease-standard hover:bg-surface-sunken hover:text-foreground"
-        >
-          {paused ? <Play className="size-4" /> : <Pause className="size-4" />}
-          {paused ? "Play" : "Pause"}
-        </button>
-      </div>
-
-      <div className="space-y-5" data-paused={paused}>
-        {rows.map((row, rowIndex) => {
-          const MIN_TILES = 7;
-          const repeats = Math.max(1, Math.ceil(MIN_TILES / row.length));
-          const track = Array.from({ length: repeats }, () => row).flat();
-          // Roughly nine seconds per tile — slow enough to read a screenshot
-          // as it passes rather than catch a glimpse of it.
-          const duration = `${track.length * 9}s`;
-
-          return (
-            <section
-              key={rowIndex}
-              className="gfs-marquee"
-              data-paused={paused}
-              aria-label={
-                rowIndex === 0
-                  ? `${name} screenshots`
-                  : `${name} screenshots, continued`
-              }
-            >
-              <div
-                className="gfs-marquee-track"
-                style={{
-                  animationDuration: duration,
-                  // The second row runs the other way, so the two read as a
-                  // moving surface rather than one long conveyor belt.
-                  animationDirection: rowIndex % 2 === 1 ? "reverse" : "normal",
-                }}
-              >
-                {[0, 1].map((copy) => (
-                  <ul
-                    key={copy}
-                    className="flex h-[200px] shrink-0 items-stretch gap-5 pr-5 md:h-[280px]"
-                    aria-hidden={copy === 1}
-                  >
-                    {track.map((index, i) => (
-                      <li key={`${copy}-${i}`} className="h-full">
-                        <GalleryTile
-                          src={images[index]}
-                          alt={tileAlt(index)}
-                          shape={shapes[images[index]] ?? ASSUMED}
-                          onOpen={() => onOpen(index)}
-                          fit="height"
-                          className="h-full"
-                          // The second copy is a visual duplicate; keeping it
-                          // out of the tab order stops the strip being walked
-                          // twice.
-                          tabIndex={copy === 1 ? -1 : undefined}
-                        />
-                      </li>
-                    ))}
-                  </ul>
-                ))}
-              </div>
-            </section>
-          );
-        })}
-      </div>
-    </div>
+    <ul className="mt-6 flex flex-wrap gap-5">
+      {images.map((url, index) =>
+        index === 0 ? null : (
+          <li key={url} className="h-[200px] max-w-full md:h-[260px]">
+            <GalleryTile
+              src={url}
+              alt={`${name} screenshot ${index + 1} of ${images.length}. Select to view full size.`}
+              shape={shapes[url] ?? ASSUMED}
+              onOpen={() => onOpen(index)}
+              fit="height"
+              className="h-full"
+            />
+          </li>
+        ),
+      )}
+    </ul>
   );
 }
 
 /**
- * The whole visual half of a project page: cover shot, drifting screenshot
- * rows, and the viewer they all open into. One component because they share a
+ * The whole visual half of a project page: cover shot, the other screenshots,
+ * and the viewer they all open into. One component because they share a
  * single measured-shape map and a single open index — clicking the cover and
  * clicking a tile land in the same gallery at the right place.
  */
@@ -504,15 +281,18 @@ export function ProjectShowcase({
 
   return (
     <>
-      <HeroShot
+      <GalleryTile
         src={cover}
-        name={name}
+        alt={`The cover screen of ${name}. Select to view full size.`}
         shape={shapes[cover] ?? ASSUMED}
         onOpen={() => setOpenIndex(0)}
+        fit="width"
+        className="block w-full"
+        priority
       />
 
       {images.length > 1 && (
-        <ScreenshotStrip
+        <ScreenshotGrid
           images={images}
           name={name}
           shapes={shapes}
@@ -626,7 +406,7 @@ function Lightbox({
         onClick={(event) => event.stopPropagation()}
       >
         <div className="relative h-full w-full">
-          <Image
+          <CoverImage
             src={images[index]}
             alt={`${name} screenshot ${index + 1}.`}
             fill

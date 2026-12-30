@@ -1,47 +1,47 @@
 import Image from "next/image";
 import type { Profile } from "@/db/schema";
-import { HeroCta } from "./hero-cta";
+import { HashLink } from "@/components/ui/hash-link";
+import { homeCopy } from "@/lib/site-copy";
 
+/** The first screen says what kind of engineer this is, and what to do next. */
 export function Hero({ profile }: { profile: Profile }) {
   return (
-    <section className="gfs-hero bg-background">
-      <div className="gfs-container flex flex-col items-center text-center">
-        {profile.avatarUrl && (
-          <div className="animate-fade-up mb-8" style={{ animationDelay: "0ms" }}>
+    <section className="site-field">
+      <div className="gfs-container pb-14 pt-10 md:pb-20 md:pt-14">
+        <div className="flex items-center gap-3">
+          {profile.avatarUrl && (
             <Image
               src={profile.avatarUrl}
-              alt={`Portrait of ${profile.name}.`}
-              width={112}
-              height={112}
+              alt=""
+              width={56}
+              height={56}
               priority
-              className="size-28 rounded-full object-cover"
+              className="size-14 rounded-full bg-background object-cover"
             />
-          </div>
-        )}
-        {/* Eyebrow names the subject; the headline states who they are. */}
-        <p
-          className="animate-fade-up mb-4 text-sm font-medium text-muted-foreground"
-          style={{ animationDelay: "50ms" }}
-        >
-          {profile.headline}
-        </p>
-        <h1
-          className="animate-fade-up max-w-[20ch] text-hero leading-[1.08] tracking-[-0.02em]"
-          style={{ animationDelay: "100ms" }}
-        >
-          {profile.name}
+          )}
+          <p className="leading-snug">
+            <span className="block font-bold">{profile.name}</span>
+            {profile.role}
+            {profile.location && `, ${profile.location}`}
+          </p>
+        </div>
+        <h1 className="site-display mt-6 max-w-[16ch] text-hero">
+          {homeCopy.headline}
         </h1>
-        <p
-          className="animate-fade-up mt-6 max-w-[60ch] text-lead text-muted-foreground"
-          style={{ animationDelay: "150ms" }}
-        >
-          {profile.summary}
-        </p>
-        <div
-          className="animate-fade-up mt-8 md:mt-10"
-          style={{ animationDelay: "200ms" }}
-        >
-          <HeroCta github={profile.github} email={profile.email} />
+        <div className="mt-6 grid gap-x-10 gap-y-7 md:grid-cols-[3fr_2fr] md:items-end">
+          <p className="max-w-[56ch] text-lead">{homeCopy.lead}</p>
+          <div className="flex flex-wrap gap-3 md:justify-end">
+            <HashLink href="/#contact" className="site-btn site-btn-solid">
+              Get in touch
+            </HashLink>
+            <a
+              href="/api/resume"
+              download
+              className="site-btn site-btn-outline"
+            >
+              Download resume
+            </a>
+          </div>
         </div>
       </div>
     </section>

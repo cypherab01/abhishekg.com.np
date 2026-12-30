@@ -1,98 +1,44 @@
 import { cn } from "@/lib/utils";
-import { Reveal } from "@/components/ui/reveal";
-
-/**
- * A full-bleed marketing band: the background escapes the container, the
- * content never does. Sections alternate between the plain surface and a
- * tint — never two consecutive bands in the same tint, or the boundary
- * disappears and the page reads as one long block.
- */
-export type SectionTone =
-  | "surface"
-  | "tinted"
-  | "tint-1"
-  | "tint-2"
-  | "tint-3"
-  | "inverse";
-
-const toneClass: Record<SectionTone, string> = {
-  surface: "bg-background",
-  tinted: "bg-surface-tinted",
-  "tint-1": "bg-tint-1",
-  "tint-2": "bg-tint-2",
-  "tint-3": "bg-tint-3",
-  inverse: "bg-surface-inverse text-white [&_h2]:text-white",
-};
 
 interface SectionProps {
-  id?: string;
-  /** Names the subject. Sentence case, no period. */
-  eyebrow?: string;
-  /** States the benefit. Three to six words, sentence case, terminal period. */
+  id: string;
   title: string;
-  lead?: string;
-  tone?: SectionTone;
-  /** Text link with chevron, sitting on the headline's baseline. */
-  cta?: React.ReactNode;
+  /** Sits under the title: a link or a short note. */
+  aside?: React.ReactNode;
   children: React.ReactNode;
   className?: string;
 }
 
+/**
+ * Title in a narrow left column, content on the right. On phones the title
+ * simply comes first. A rule separates sections; there are no tinted bands.
+ */
 export function Section({
   id,
-  eyebrow,
   title,
-  lead,
-  tone = "surface",
-  cta,
+  aside,
   children,
   className,
 }: SectionProps) {
-  const inverse = tone === "inverse";
-  // A <section> only registers as a landmark once it has an accessible name.
-  const headingId = id ? `${id}-heading` : undefined;
+  const headingId = `${id}-heading`;
 
   return (
-    <section
-      id={id}
-      aria-labelledby={headingId}
-      className={cn("gfs-section", toneClass[tone], className)}
-    >
+    <section id={id} aria-labelledby={headingId} className={className}>
       <div className="gfs-container">
-        <Reveal>
-          <div className="mb-12 flex flex-wrap items-end justify-between gap-x-8 gap-y-4 md:mb-16">
-            <div className="max-w-[28ch]">
-              {eyebrow && (
-                <p
-                  className={cn(
-                    "mb-3 text-sm font-medium",
-                    inverse ? "text-[var(--gfs-grey-400)]" : "text-muted-foreground",
-                  )}
-                >
-                  {eyebrow}
-                </p>
-              )}
-              <h2
-                id={headingId}
-                className="text-section leading-[1.15] tracking-[-0.015em]"
-              >
-                {title}
-              </h2>
-            </div>
-            {cta}
-          </div>
-          {lead && (
-            <p
-              className={cn(
-                "-mt-6 mb-12 max-w-[60ch] text-lead md:mb-16",
-                inverse ? "text-[var(--gfs-grey-400)]" : "text-muted-foreground",
-              )}
-            >
-              {lead}
-            </p>
+        <div
+          className={cn(
+            "grid grid-cols-1 gap-x-10 gap-y-8 border-t-2 border-foreground py-10",
+            "md:grid-cols-[13rem_minmax(0,1fr)] md:py-14 lg:grid-cols-[17rem_minmax(0,1fr)]",
           )}
-        </Reveal>
-        {children}
+        >
+          <div>
+            <h2 id={headingId} className="site-display text-band">
+              {title}
+            </h2>
+            {aside && <div className="mt-3">{aside}</div>}
+          </div>
+          <div className="min-w-0">{children}</div>
+        </div>
       </div>
     </section>
   );

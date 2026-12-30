@@ -39,16 +39,16 @@ export default async function SiteLayout({
   }
 
   return (
-    <>
+    <div className="site">
       {/* First focusable element in the document. */}
       <a className="skip-link" href="#main">
         Skip to main content
       </a>
-      <Navbar initials={profile.initials} name={profile.name} />
+      <Navbar name={profile.name} />
       <main id="main" className="w-full flex-1">
         {children}
       </main>
       <Footer profile={profile} />
-    </>
+    </div>
   );
 }

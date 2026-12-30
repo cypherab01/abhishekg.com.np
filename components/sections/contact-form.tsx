@@ -3,7 +3,6 @@
 import { useActionState, useState } from "react";
 import { CheckCircle2 } from "lucide-react";
 import { submitContact, type ContactState } from "@/app/actions/contact";
-import { Button } from "@/components/ui/button";
 import { Turnstile } from "@/components/ui/turnstile";
 import { cn } from "@/lib/utils";
 
@@ -14,7 +13,7 @@ const siteKey = process.env.NEXT_PUBLIC_CLOUDFLARE_TURNSTILE_SITE_KEY;
 function FieldError({ id, message }: { id: string; message?: string }) {
   if (!message) return null;
   return (
-    <p id={id} role="alert" className="text-sm text-destructive">
+    <p id={id} role="alert" className="text-sm font-semibold text-destructive">
       {message}
     </p>
   );
@@ -45,7 +44,7 @@ export function ContactForm() {
     return (
       <div
         role="status"
-        className="flex max-w-[60ch] items-start gap-3 rounded-2xl bg-success-container p-6 text-on-success-container"
+        className="flex max-w-[60ch] items-start gap-3 rounded bg-success-container p-6 text-on-success-container"
       >
         <CheckCircle2 className="mt-0.5 size-5 shrink-0" aria-hidden />
         <div>
@@ -64,7 +63,7 @@ export function ContactForm() {
     <form action={formAction} noValidate className="max-w-[60ch] space-y-5">
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <div className="space-y-2">
-          <label htmlFor="name" className="text-sm font-medium">
+          <label htmlFor="name" className="font-semibold">
             Name
           </label>
           <input
@@ -78,12 +77,11 @@ export function ContactForm() {
             aria-invalid={errors.name ? true : undefined}
             aria-describedby={errors.name ? "name-error" : undefined}
             className={cn("gfs-field", errors.name && "border-destructive")}
-            placeholder="Your name"
           />
           <FieldError id="name-error" message={errors.name} />
         </div>
         <div className="space-y-2">
-          <label htmlFor="email" className="text-sm font-medium">
+          <label htmlFor="email" className="font-semibold">
             Email
           </label>
           <input
@@ -98,13 +96,12 @@ export function ContactForm() {
             aria-invalid={errors.email ? true : undefined}
             aria-describedby={errors.email ? "email-error" : undefined}
             className={cn("gfs-field", errors.email && "border-destructive")}
-            placeholder="you@example.com"
           />
           <FieldError id="email-error" message={errors.email} />
         </div>
       </div>
       <div className="space-y-2">
-        <label htmlFor="message" className="text-sm font-medium">
+        <label htmlFor="message" className="font-semibold">
           Message
         </label>
         <textarea
@@ -121,7 +118,6 @@ export function ContactForm() {
             "gfs-field resize-y",
             errors.message && "border-destructive",
           )}
-          placeholder="What would you like to talk about?"
         />
         <FieldError id="message-error" message={errors.message} />
       </div>
@@ -130,13 +126,13 @@ export function ContactForm() {
 
       <p aria-live="polite" className="min-h-5">
         {state.error && (
-          <span className="text-sm text-destructive">{state.error}</span>
+          <span className="text-sm font-semibold text-destructive">{state.error}</span>
         )}
       </p>
 
-      <Button type="submit" size="lg" disabled={pending}>
+      <button type="submit" disabled={pending} className="site-btn site-btn-solid">
         {pending ? "Sending" : "Send message"}
-      </Button>
+      </button>
     </form>
   );
 }

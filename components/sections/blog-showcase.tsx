@@ -1,17 +1,17 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
-import Image from "next/image";
-import { Clock, Eye, Heart, Sparkles } from "lucide-react";
+import { CoverImage } from "@/components/ui/cover-image";
+import { Eye, Heart } from "lucide-react";
 import type { BlogPost } from "@/lib/blog";
 import { cn } from "@/lib/utils";
 
 type Metric = "latest" | "views" | "likes";
 
-const TABS: { metric: Metric; label: string; Icon: typeof Eye }[] = [
-  { metric: "latest", label: "Latest", Icon: Sparkles },
-  { metric: "views", label: "Most read", Icon: Eye },
-  { metric: "likes", label: "Most liked", Icon: Heart },
+const TABS: { metric: Metric; label: string }[] = [
+  { metric: "latest", label: "Latest" },
+  { metric: "views", label: "Most read" },
+  { metric: "likes", label: "Most liked" },
 ];
 
 // Pinned to UTC so the server and browser render the same string.
@@ -71,9 +71,9 @@ export function BlogShowcase({
         <div
           role="tablist"
           aria-label="Blog posts"
-          className="mb-8 inline-flex rounded-full bg-surface-sunken p-1"
+          className="mb-8 flex flex-wrap gap-x-6 border-b border-outline-variant"
         >
-          {tabs.map(({ metric, label, Icon }, i) => {
+          {tabs.map(({ metric, label }, i) => {
             const selected = metric === active;
             return (
               <button
@@ -90,13 +90,12 @@ export function BlogShowcase({
                 onClick={() => setActive(metric)}
                 onKeyDown={(e) => onKeyDown(e, i)}
                 className={cn(
-                  "inline-flex h-10 items-center gap-2 rounded-full px-5 text-sm font-medium transition-colors duration-200 ease-standard focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring",
+                  "-mb-px min-h-12 border-b-4 text-base font-semibold",
                   selected
-                    ? "bg-background text-foreground shadow-elev-1"
-                    : "text-muted-foreground hover:text-foreground",
+                    ? "border-foreground text-foreground"
+                    : "border-transparent text-muted-foreground hover:text-foreground",
                 )}
               >
-                <Icon className="size-4" aria-hidden />
                 {label}
               </button>
             );
@@ -109,12 +108,12 @@ export function BlogShowcase({
         id={`${baseId}-panel`}
         role={tabs.length > 1 ? "tabpanel" : undefined}
         aria-labelledby={tabs.length > 1 ? `${baseId}-tab-${active}` : undefined}
-        className="grid grid-cols-1 gap-6 animate-in fade-in duration-300 motion-reduce:animate-none lg:grid-cols-12 lg:gap-10"
+        className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-10"
       >
         <FeaturedPost post={featured} metric={active} />
 
         {rest.length > 0 && (
-          <ol className="flex flex-col divide-y divide-outline-variant lg:col-span-5">
+          <ol className="flex flex-col divide-y divide-outline-variant">
             {rest.map((post, i) => (
               <li key={post.slug}>
                 <RankedPost post={post} rank={i + 2} metric={active} />
@@ -131,27 +130,22 @@ function FeaturedPost({ post, metric }: { post: BlogPost; metric: Metric }) {
   return (
     <a
       href={post.href}
-      className="group flex flex-col overflow-hidden rounded-3xl bg-surface-tinted transition-shadow duration-200 ease-standard hover:shadow-elev-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring lg:col-span-7"
+      className="group flex flex-col"
     >
-      <div className="relative aspect-[16/9] overflow-hidden bg-surface-sunken">
+      <div className="site-shot relative aspect-[16/9] overflow-hidden">
         <Cover post={post} sizes="(min-width: 1024px) 700px, 100vw" priority />
-        <span className="absolute left-4 top-4 inline-flex h-8 items-center rounded-full bg-background/90 px-3 text-sm font-medium backdrop-blur">
-          {metric === "latest"
-            ? "Latest"
-            : `#1 ${metric === "views" ? "most read" : "most liked"}`}
-        </span>
       </div>
-      <div className="flex flex-1 flex-col p-6 sm:p-8">
+      <div className="flex flex-col pt-5">
         <PostEyebrow post={post} />
-        <h3 className="text-card-title font-medium leading-[1.3] tracking-[-0.005em] group-hover:text-link">
+        <h3 className="text-band font-bold leading-[1.2] underline-offset-4 group-hover:underline">
           {post.title}
         </h3>
         {post.excerpt && (
-          <p className="mt-3 line-clamp-3 text-muted-foreground">
+          <p className="mt-3 text-muted-foreground">
             {post.excerpt}
           </p>
         )}
-        <PostStats post={post} metric={metric} className="mt-auto pt-6" />
+        <PostStats post={post} metric={metric} className="mt-4" />
       </div>
     </a>
   );
@@ -169,25 +163,25 @@ function RankedPost({
   return (
     <a
       href={post.href}
-      className="group -mx-3 flex items-start gap-4 rounded-2xl px-3 py-5 transition-colors duration-200 ease-standard hover:bg-surface-tinted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
+      className="group flex items-start gap-4 py-5"
     >
       {metric !== "latest" && (
         <span
-          className="w-8 shrink-0 pt-0.5 text-2xl font-medium tabular-nums leading-none text-subtle-foreground"
+          className="w-6 shrink-0 text-lg font-bold tabular-nums leading-snug"
           aria-hidden
         >
-          {String(rank).padStart(2, "0")}
+          {rank}
         </span>
       )}
       <div className="min-w-0 flex-1">
         <PostEyebrow post={post} />
-        <h3 className="line-clamp-2 font-medium leading-snug group-hover:text-link">
+        <h3 className="text-lg font-semibold leading-snug underline-offset-4 group-hover:underline">
           {metric !== "latest" && <span className="sr-only">Rank {rank}: </span>}
           {post.title}
         </h3>
         <PostStats post={post} metric={metric} className="mt-2" />
       </div>
-      <div className="relative hidden size-20 shrink-0 overflow-hidden rounded-xl bg-surface-sunken sm:block">
+      <div className="relative hidden size-20 shrink-0 overflow-hidden rounded bg-surface-sunken sm:block">
         <Cover post={post} sizes="80px" />
       </div>
     </a>
@@ -206,7 +200,7 @@ function Cover({
   if (!post.coverImageUrl) {
     return (
       <div
-        className="flex size-full items-center justify-center bg-accent text-3xl font-medium text-accent-foreground"
+        className="flex size-full items-center justify-center bg-accent text-3xl font-bold text-accent-foreground"
         aria-hidden
       >
         {post.title.charAt(0)}
@@ -214,24 +208,23 @@ function Cover({
     );
   }
   return (
-    <Image
+    <CoverImage
       src={post.coverImageUrl}
       alt=""
       fill
       sizes={sizes}
       priority={priority}
-      className="object-cover transition-transform duration-300 ease-standard group-hover:scale-[1.03] motion-reduce:transform-none"
+      className="object-cover"
     />
   );
 }
 
 function PostEyebrow({ post }: { post: BlogPost }) {
   return (
-    <p className="mb-1.5 flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
+    <p className="mb-1.5 flex flex-wrap items-center gap-x-3 text-sm text-muted-foreground">
       {post.category && (
         <>
           <span className="font-medium">{post.category}</span>
-          <span aria-hidden>·</span>
         </>
       )}
       <time dateTime={post.publishedAt}>
@@ -262,9 +255,9 @@ function PostStats({
       )}
     >
       <span className={stat(false)}>
-        <Clock className="size-4" aria-hidden />
         {post.readingMinutes} min read
       </span>
+      {metric !== "latest" && (<>
       <span className={stat(metric === "views")}>
         <Eye className="size-4" aria-hidden />
         {numberFormat.format(post.views)}
@@ -278,6 +271,7 @@ function PostStats({
         {numberFormat.format(post.likes)}
         <span className="sr-only"> likes</span>
       </span>
+      </>)}
     </p>
   );
 }

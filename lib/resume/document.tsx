@@ -137,6 +137,9 @@ export default function ResumeDocument({
       justifyContent: "space-between",
     },
     itemMainLeft: {
+      // Wraps long project titles before they run under the links.
+      flex: 1,
+      paddingRight: 12,
       fontWeight: 700,
     },
     itemMainRight: {

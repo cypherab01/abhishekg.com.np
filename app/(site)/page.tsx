@@ -1,10 +1,10 @@
 import { Hero } from "@/components/sections/hero";
 import { ExperienceSection } from "@/components/sections/experience";
+import { ProblemsSection } from "@/components/sections/problems";
 import { ProjectsSection } from "@/components/sections/projects";
 import { EducationSection } from "@/components/sections/education";
 import { SkillsSection } from "@/components/sections/skills";
-import { Section, type SectionTone } from "@/components/layout/section";
-import { ContactForm } from "@/components/sections/contact-form";
+import { ContactSection } from "@/components/sections/contact";
 import { BlogSection } from "@/components/sections/blog";
 import { getBlogPosts } from "@/lib/blog";
 import {
@@ -33,71 +33,46 @@ export default async function Home() {
   // Fall back to all projects if none are flagged as featured.
   const projects = featured.length > 0 ? featured : allProjects.slice(0, 3);
 
-  // Work history leads, then projects; supporting groups (certificates,
-  // awards, ...) follow skills and education, matching how reviewers scan.
   const [primaryGroup, ...otherGroups] = experienceGroups.filter(
     (group) => group.items.length > 0,
   );
-
-  // Bands alternate tint and surface by position, so the pattern holds no
-  // matter how many experience groups exist.
-  const tints: SectionTone[] = ["tinted", "tint-1", "tint-2", "tint-3"];
-  const toneAt = (position: number): SectionTone =>
-    position % 2 === 0 ? tints[(position / 2) % tints.length] : "surface";
-  // Experience, projects, skills, education, then the other groups.
-  const afterGroups = 4 + otherGroups.length;
 
   return (
     <>
       <Hero profile={profile} />
 
+      <ProblemsSection projects={allProjects} />
+
+      <ProjectsSection projects={projects} />
+
       {primaryGroup && (
         <ExperienceSection
           experiences={primaryGroup.items}
           title={primaryGroup.label}
-          headline="Where the work happened."
-          id="experience"
-          tone={toneAt(0)}
         />
       )}
 
-      <ProjectsSection
-        projects={projects}
-        showAllLink={allProjects.length > projects.length}
-        tone={toneAt(1)}
-      />
+      <EducationSection education={education} />
 
-      <SkillsSection skillCategories={skills} tone={toneAt(2)} />
-
-      <EducationSection education={education} tone={toneAt(3)} />
-
-      {otherGroups.map((group, index) => (
+      {otherGroups.map((group) => (
         <ExperienceSection
           key={group.kind}
           experiences={group.items}
           title={group.label}
-          headline={`More ${group.label.toLowerCase()}.`}
           id={group.kind}
-          tone={toneAt(4 + index)}
+          visibleLines={2}
         />
       ))}
+
+      <SkillsSection skillCategories={skills} />
 
       <BlogSection
         latest={posts.latest}
         mostViewed={posts.mostViewed}
         mostLiked={posts.mostLiked}
-        tone={toneAt(afterGroups)}
       />
 
-      <Section
-        id="contact"
-        eyebrow="Contact"
-        title="Let's work together."
-        lead="Tell me what you're building and I'll get back to you."
-        tone={toneAt(afterGroups + 1)}
-      >
-        <ContactForm />
-      </Section>
+      <ContactSection profile={profile} />
     </>
   );
 }

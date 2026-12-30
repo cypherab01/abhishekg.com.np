@@ -5,6 +5,9 @@ const nextConfig: NextConfig = {
   // the bundler cannot statically follow — keep it as a plain Node require.
   serverExternalPackages: ["pg"],
   images: {
+    // Upload URLs never change content, so keep optimised copies for 31 days
+    // instead of refetching multi-megabyte originals every few hours.
+    minimumCacheTTL: 2678400,
     remotePatterns: [
       { protocol: "https", hostname: "*.ufs.sh" },
       { protocol: "https", hostname: "utfs.io" },

@@ -13,6 +13,8 @@ const googleSans = Google_Sans_Flex({
   subsets: ["latin"],
   display: "swap",
   variable: "--font-google-sans",
+  // The public site sets its headlines narrow and heavy from this one family.
+  axes: ["wdth"],
   fallback: ["Roboto", "system-ui", "-apple-system", "Segoe UI", "Arial", "sans-serif"],
 });
 
